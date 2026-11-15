@@ -226,12 +226,16 @@ const OrderDetailsTable = ({
           <Card className="w-full md:w-auto">
             <CardContent className="p-4 gap-4 space-y-4 text-sm md:text-base">
               <div className="flex justify-between">
-                <div>Položky</div>
-                <div>{formatCurrency(itemsPrice)}</div>
+                <div>Mezisoučet bez DPH</div>
+                <div>{formatCurrency(taxPrice)}</div>
               </div>
               <div className="flex justify-between">
-                <div>DPH</div>
-                <div>{formatCurrency(taxPrice)}</div>
+                <div>DPH 21 %</div>
+                <div>
+                  {formatCurrency(
+                    (Number(itemsPrice) - Number(taxPrice)).toFixed(2),
+                  )}
+                </div>
               </div>
               <div className="flex justify-between">
                 <div>Doprava</div>

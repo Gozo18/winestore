@@ -175,8 +175,13 @@ export default function PurchaseReceiptEmail({ order }: OrderInformationProps) {
             {/* Price summary */}
             <Section className="bg-white px-8 py-4 border-b border-gray-100">
               {[
-                { name: "Položky celkem", price: order.itemsPrice },
-                { name: "DPH", price: order.taxPrice },
+                { name: "Mezisoučet bez DPH", price: order.taxPrice },
+                {
+                  name: "DPH 21 %",
+                  price: (
+                    Number(order.itemsPrice) - Number(order.taxPrice)
+                  ).toFixed(2),
+                },
                 { name: "Doprava", price: order.shippingPrice },
               ].map(({ name, price }) => (
                 <Row key={name} className="py-0.5">
