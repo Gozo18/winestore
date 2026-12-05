@@ -38,10 +38,19 @@ const calcPrice = (items: CartItem[]) => {
 
 export async function addItemToCart(data: CartItem) {
   try {
-    // Check for cart cookie
-    const sessionCartId = (await cookies()).get("sessionCartId")?.value
-
-    if (!sessionCartId) throw new Error("Nemůžeme najít košík")
+    // Cart cookie se vytváří líně až tady (návštěvníci bez košíku, hlavně boti,
+    // tak nevyvolají žádný DB dotaz).
+    const cookieStore = await cookies()
+    let sessionCartId = cookieStore.get("sessionCartId")?.value
+    if (!sessionCartId) {
+      sessionCartId = crypto.randomUUID()
+      cookieStore.set("sessionCartId", sessionCartId, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+      })
+    }
 
     // Get user id (session OR guest cookie)
     const userId = (await getCurrentUserId()) ?? undefined
@@ -138,14 +147,16 @@ export async function getMyCart() {
   // Check for cart cookie
   const sessionCartId = (await cookies()).get("sessionCartId")?.value
 
-  if (!sessionCartId) throw new Error("Nemůžeme najít košík")
-
   // Get user id (session OR guest cookie)
   const userId = (await getCurrentUserId()) ?? undefined
 
+  // Bez cookie a bez uživatele košík nemůže existovat → žádný DB dotaz.
+  // (Tohle je cesta, kterou jdou boti: hlavička volá getMyCart() na každé stránce.)
+  if (!sessionCartId && !userId) return undefined
+
   // Get user cart from database
   const cart = await prisma.cart.findFirst({
-    where: userId ? { userId: userId } : { sessionCartId: sessionCartId },
+    where: userId ? { userId: userId } : { sessionCartId: sessionCartId! },
   })
 
   if (!cart) return undefined

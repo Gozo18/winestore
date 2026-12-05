@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { getAllProducts, getAllCategories } from "@/lib/actions/product.actions"
+import { getAllProductsCached, getAllCategories } from "@/lib/actions/product.actions"
 import { getMyCart } from "@/lib/actions/cart.actions"
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu"
 import { ChevronDownIcon } from "lucide-react"
@@ -126,7 +126,7 @@ const SearchPage = async (props: {
   // Tři nezávislé DB čtení paralelně, ať se nečekají v řadě.
   // Cart se načítá jednou pro celý list (viz ProductCard refactor).
   const [products, categories, cart] = await Promise.all([
-    getAllProducts({
+    getAllProductsCached({
       query: q,
       category,
       price,

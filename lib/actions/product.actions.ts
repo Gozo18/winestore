@@ -2,29 +2,62 @@
 import { prisma } from "@/db/prisma"
 import { convertToPlainObject, formatError } from "../utils"
 import { LATEST_PRODUCTS_LIMIT, PAGE_SIZE } from "../constants"
-import { revalidatePath } from "next/cache"
+import { revalidatePath, revalidateTag, unstable_cache } from "next/cache"
 import { insertProductSchema, updateProductSchema } from "../validators"
 import { z } from "zod"
 import { Prisma } from "@prisma/client"
 
+// Veřejné čtecí dotazy se cachují (Data Cache), aby je boti/návštěvníci
+// nepálili do Neonu při každém requestu. Cache se maže přes tag "products"
+// (admin akce + vytvoření objednávky) a jinak po CACHE_SECONDS.
+// Pozn.: "use server" soubor smí exportovat jen async funkce, proto jsou
+// cachované verze neexportované a exportujeme tenké async wrappery.
+const CACHE_SECONDS = 300
+
+const cachedLatestProducts = unstable_cache(
+  async () => {
+    const data = await prisma.product.findMany({
+      take: LATEST_PRODUCTS_LIMIT,
+      orderBy: { createdAt: "desc" },
+    })
+    return convertToPlainObject(data)
+  },
+  ["latest-products"],
+  { revalidate: CACHE_SECONDS, tags: ["products"] },
+)
+
+const cachedProductBySlug = unstable_cache(
+  async (slug: string) => {
+    const data = await prisma.product.findFirst({ where: { slug } })
+    // Konzistentní serializace — Prisma Decimal by jinak putoval do RSC
+    // payloadu jako objekt a klient by na něm nemohl dělat Number().
+    return convertToPlainObject(data)
+  },
+  ["product-by-slug"],
+  { revalidate: CACHE_SECONDS, tags: ["products"] },
+)
+
+const cachedFeaturedProducts = unstable_cache(
+  async () => {
+    const data = await prisma.product.findMany({
+      where: { isFeatured: true },
+      orderBy: { createdAt: "desc" },
+      take: 4,
+    })
+    return convertToPlainObject(data)
+  },
+  ["featured-products"],
+  { revalidate: CACHE_SECONDS, tags: ["products"] },
+)
+
 // Get latest products
 export async function getLatestProducts() {
-  const data = await prisma.product.findMany({
-    take: LATEST_PRODUCTS_LIMIT,
-    orderBy: { createdAt: "desc" },
-  })
-  return convertToPlainObject(data)
+  return cachedLatestProducts()
 }
 
 // Get single product by slug
 export async function getProductBySlug(slug: string) {
-  const data = await prisma.product.findFirst({
-    where: { slug: slug },
-  })
-  // Konzistentní serializace s ostatními gettery — Prisma Decimal by jinak
-  // putoval do RSC payloadu jako objekt s .toString() a klient by ho zpracoval
-  // nesprávně (např. `Number(product.price)` na nepřevedených datech).
-  return convertToPlainObject(data)
+  return cachedProductBySlug(slug)
 }
 
 // Get single product by it's ID
@@ -36,7 +69,7 @@ export async function getProductById(productId: string) {
   return convertToPlainObject(data)
 }
 
-// Get all products
+// Get all products (bez cache – admin potřebuje vždy čerstvá data)
 export async function getAllProducts({
   query,
   limit = PAGE_SIZE,
@@ -142,6 +175,19 @@ export async function getAllProducts({
   }
 }
 
+const cachedAllProducts = unstable_cache(
+  async (args: Parameters<typeof getAllProducts>[0]) => getAllProducts(args),
+  ["all-products"],
+  { revalidate: 60, tags: ["products"] },
+)
+
+// Veřejné vyhledávání – cachované podle parametrů (stránka /hledat)
+export async function getAllProductsCached(
+  args: Parameters<typeof getAllProducts>[0],
+) {
+  return cachedAllProducts(args)
+}
+
 // Delete a product
 export async function deleteProduct(id: string) {
   try {
@@ -154,6 +200,7 @@ export async function deleteProduct(id: string) {
     await prisma.product.delete({ where: { id } })
 
     revalidatePath("/admin/produkty")
+    revalidateTag("products")
 
     return {
       success: true,
@@ -171,6 +218,7 @@ export async function createProduct(data: z.infer<typeof insertProductSchema>) {
     await prisma.product.create({ data: product })
 
     revalidatePath("/admin/produkty")
+    revalidateTag("products")
 
     return {
       success: true,
@@ -201,6 +249,7 @@ export async function updateProduct(data: z.infer<typeof updateProductSchema>) {
     })
 
     revalidatePath("/admin/produkty")
+    revalidateTag("products")
 
     return {
       success: true,
@@ -212,32 +261,31 @@ export async function updateProduct(data: z.infer<typeof updateProductSchema>) {
 }
 
 // Get all categories
-export async function getAllCategories() {
-  const data = await prisma.product.groupBy({
-    by: ["category"],
-    where: {
-      category: {
-        not: "",
+const cachedAllCategories = unstable_cache(
+  async () =>
+    prisma.product.groupBy({
+      by: ["category"],
+      where: {
+        category: {
+          not: "",
+        },
       },
-    },
-    _count: true,
-    orderBy: {
-      category: "asc",
-    },
-  })
+      _count: true,
+      orderBy: {
+        category: "asc",
+      },
+    }),
+  ["all-categories"],
+  { revalidate: CACHE_SECONDS, tags: ["products"] },
+)
 
-  return data
+export async function getAllCategories() {
+  return cachedAllCategories()
 }
 
 // Get featured products
 export async function getFeaturedProducts() {
-  const data = await prisma.product.findMany({
-    where: { isFeatured: true },
-    orderBy: { createdAt: "desc" },
-    take: 4,
-  })
-
-  return convertToPlainObject(data)
+  return cachedFeaturedProducts()
 }
 
 // Get all product names and their slugs

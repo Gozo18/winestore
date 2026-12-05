@@ -5,7 +5,7 @@ import { insertReviewSchema } from "../validators"
 import { formatError } from "../utils"
 import { auth } from "@/auth"
 import { prisma } from "@/db/prisma"
-import { revalidatePath } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
 
 // Create & Update Reviews
 export async function createUpdateReview(
@@ -74,6 +74,7 @@ export async function createUpdateReview(
     })
 
     revalidatePath(`/produkt/${product.slug}`)
+    revalidateTag("products")
 
     return {
       success: true,

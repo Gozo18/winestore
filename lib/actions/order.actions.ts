@@ -8,7 +8,7 @@ import { getUserById } from "./user.actions"
 import { insertOrderSchema } from "../validators"
 import { prisma } from "@/db/prisma"
 import { CartItem, PaymentResult, ShippingAddress } from "@/types"
-import { revalidatePath } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
 import { PAGE_SIZE } from "../constants"
 import { calcOrderTotals } from "../pricing"
 import { Prisma } from "@prisma/client"
@@ -217,6 +217,9 @@ export async function updateOrderToPaid({
       },
     })
   })
+
+  // Sklad se změnil → zahodit cache produktů
+  revalidateTag("products")
 
   // Get updated order after transaction
   const updatedOrder = await prisma.order.findFirst({
