@@ -21,14 +21,8 @@ const ProductImages = ({
           src={images[current]}
           width={400}
           height={400}
-          className="hidden md:block min-h-[300px] object-cover object-center"
-          alt={`${brand} - ${name}`}
-        />
-        <Image
-          src={images[current]}
-          width={200}
-          height={200}
-          className="md:hidden min-h-[300px] object-cover object-center"
+          sizes="(min-width: 768px) 400px, 200px"
+          className="w-[200px] md:w-[400px] h-auto min-h-[300px] object-cover object-center"
           alt={`${brand} - ${name}`}
         />
       </div>
@@ -47,15 +41,9 @@ const ProductImages = ({
                 src={image}
                 width={100}
                 height={100}
+                sizes="(min-width: 768px) 100px, 60px"
                 alt={`${brand} - ${name}`}
-                className="hidden md:block"
-              />
-              <Image
-                src={image}
-                width={60}
-                height={60}
-                alt={`${brand} - ${name}`}
-                className="md:hidden"
+                className="w-[60px] md:w-[100px] h-auto"
               />
             </div>
           </div>

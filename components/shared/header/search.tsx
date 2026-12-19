@@ -102,6 +102,7 @@ const Search = ({ products }: ProductSearchProps) => {
                             alt={product.name}
                             width={40}
                             height={40}
+                            unoptimized
                             className="object-contain w-full h-full"
                           />
                         </div>

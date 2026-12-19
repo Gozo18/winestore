@@ -5,27 +5,30 @@ import Image from "next/image"
 type Props = {
   src: string
   alt: string
-  width: number
-  aspect: string
-  sizes: string
-  className?: string
+  priority?: boolean
 }
 
-const ProductCardImage = ({ src, alt, width, aspect, sizes, className }: Props) => {
+// Jediný <Image> pro všechny velikosti (150 px mobil / 250 px lg+).
+// Dřív se renderovaly dva (jeden skrytý přes CSS) s `priority`, takže se
+// optimalizovaly oba → zbytečné transformace na Vercelu.
+const ProductCardImage = ({ src, alt, priority = false }: Props) => {
   return (
     <div
-      className={`relative bg-muted animate-pulse overflow-hidden ${className ?? ""}`}
-      style={{ width, aspectRatio: aspect }}
+      className="relative bg-muted animate-pulse overflow-hidden w-[150px] lg:w-[250px]"
+      style={{ aspectRatio: "250 / 444" }}
     >
       <Image
         src={src}
         alt={alt}
         fill
-        sizes={sizes}
-        priority
+        sizes="(min-width: 1024px) 250px, 150px"
+        priority={priority}
         className="object-cover"
-        onLoadingComplete={(img) => {
-          img.parentElement?.classList.remove("animate-pulse", "bg-muted")
+        onLoad={(e) => {
+          e.currentTarget.parentElement?.classList.remove(
+            "animate-pulse",
+            "bg-muted",
+          )
         }}
       />
     </div>

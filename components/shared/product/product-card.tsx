@@ -14,22 +14,7 @@ const ProductCard = ({ cart, product }: { cart?: Cart; product: Product }) => {
     <Card className="w-full">
       <CardHeader className="p-0 items-center">
         <Link href={`/produkt/${product.slug}`} className="mt-2">
-          <ProductCardImage
-            src={product.images[0]}
-            alt={product.name}
-            width={250}
-            aspect="250 / 444"
-            sizes="250px"
-            className="hidden lg:block"
-          />
-          <ProductCardImage
-            src={product.images[0]}
-            alt={product.name}
-            width={150}
-            aspect="250 / 444"
-            sizes="150px"
-            className="lg:hidden"
-          />
+          <ProductCardImage src={product.images[0]} alt={product.name} />
         </Link>
       </CardHeader>
       <CardContent className="p-1 sm:p-4 grid gap-4">
