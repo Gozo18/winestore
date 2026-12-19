@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { UserIcon } from "lucide-react"
 import { getAllCategories } from "@/lib/actions/product.actions"
 import { SheetClose } from "@/components/ui/sheet"
+import { getWineCategoryByName } from "@/lib/constants/categories"
 
 const UserButtonMobile = async () => {
   const session = await auth()
@@ -35,7 +36,11 @@ const UserButtonMobile = async () => {
         {categories.map((x) => (
           <SheetClose asChild key={x.category}>
             <Link
-              href={`/hledat?category=${x.category}`}
+              href={
+                getWineCategoryByName(x.category)
+                  ? `/vina/${getWineCategoryByName(x.category)!.slug}`
+                  : `/hledat?category=${encodeURIComponent(x.category)}`
+              }
               className="w-full py-6 h-6 flex items-center capitalize underline"
             >
               {x.category}

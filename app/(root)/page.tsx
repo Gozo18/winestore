@@ -9,6 +9,25 @@ import HomepageLinks from "@/components/shared/homepage-links"
 import { APP_NAME } from "@/lib/constants"
 import IconBoxes from "@/components/icon-boxes"
 import DealCountdown from "@/components/deal-countdown"
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: {
+    absolute: "Moravská vína přímo od vinaře z Pavlova | Víno Iris",
+  },
+  description:
+    "Rodinné vinařství z Pavlova na Pálavě. Bílá, červená a růžová moravská vína přímo od výrobce – Ryzlink vlašský, Veltlínské zelené, Pálava. Objednejte online.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Moravská vína přímo od vinaře z Pavlova | Víno Iris",
+    description:
+      "Rodinné vinařství z Pavlova na Pálavě. Moravská vína přímo od výrobce.",
+    url: "/",
+    locale: "cs_CZ",
+    type: "website",
+    images: ["/images/logo_only.png"],
+  },
+}
 
 const Homepage = async () => {
   const latestProducts = await getLatestProducts()

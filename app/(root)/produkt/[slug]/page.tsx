@@ -10,6 +10,50 @@ import ReviewList from "./review-list"
 import { auth } from "@/auth"
 import Rating from "@/components/shared/product/rating"
 import BackButton from "@/components/shared/back-button"
+import type { Metadata } from "next"
+import { APP_NAME, SERVER_URL } from "@/lib/constants"
+
+const productTitle = (p: {
+  sort: string
+  year: string
+  attribute: string
+  sweetCat: string
+  name: string
+}) =>
+  [p.sort, p.year, p.attribute, p.sweetCat]
+    .map((x) => x?.trim())
+    .filter(Boolean)
+    .join(" ") || p.name
+
+export async function generateMetadata(props: {
+  params: Promise<{ slug: string }>
+}): Promise<Metadata> {
+  const { slug } = await props.params
+  const product = await getProductBySlug(slug)
+  if (!product) return { title: "Produkt nenalezen" }
+
+  const title = productTitle(product)
+  const description = `${title} od ${product.brand}. ${product.description}`
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 155)
+  const images = product.images?.[0] ? [product.images[0]] : undefined
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/produkt/${product.slug}` },
+    openGraph: {
+      type: "website",
+      title: `${title} | ${APP_NAME}`,
+      description,
+      url: `/produkt/${product.slug}`,
+      locale: "cs_CZ",
+      images,
+    },
+    twitter: { card: "summary_large_image", title, description, images },
+  }
+}
 
 const ProductDetailsPage = async (props: {
   params: Promise<{ slug: string }>
@@ -28,8 +72,44 @@ const ProductDetailsPage = async (props: {
   const sugar = Number(product.sugar)
   const acid = Number(product.acid)
 
+  const productUrl = `${SERVER_URL.replace(/\/$/, "")}/produkt/${product.slug}`
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: productTitle(product),
+    description: product.description,
+    image: product.images,
+    sku: product.id,
+    brand: { "@type": "Brand", name: product.brand },
+    category: product.category || undefined,
+    url: productUrl,
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "CZK",
+      price: Number(product.price),
+      availability:
+        product.stock > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+      url: productUrl,
+    },
+    ...(product.numReviews > 0 && {
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: Number(product.rating),
+        reviewCount: product.numReviews,
+      },
+    }),
+  }
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <section>
         <BackButton />
         <div className="grid grid-cols-1 md:grid-cols-5">

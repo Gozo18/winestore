@@ -1,48 +1,8 @@
-import Pagination from "@/components/shared/pagination"
-import ProductCard from "@/components/shared/product/product-card"
-import { Button } from "@/components/ui/button"
-import { ButtonGroup } from "@/components/ui/button-group"
-import {
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { getAllProductsCached, getAllCategories } from "@/lib/actions/product.actions"
-import { getMyCart } from "@/lib/actions/cart.actions"
-import { DropdownMenu } from "@radix-ui/react-dropdown-menu"
-import { ChevronDownIcon } from "lucide-react"
-import Link from "next/link"
-
-const prices = [
-  {
-    name: "100 - 150 Kč",
-    value: "100-150",
-  },
-  {
-    name: "151 - 200 Kč",
-    value: "151-200",
-  },
-  {
-    name: "201 - 250 Kč",
-    value: "201-250",
-  },
-  {
-    name: "251 - 500 Kč",
-    value: "251-500",
-  },
-]
-
-const ratings = [4, 3, 2, 1]
-
-const sortOrders = [
-  { value: "newest", name: "nejnovější" },
-  { value: "sugar-low", name: "nejsušší" },
-  { value: "sugar-high", name: "nejsladší" },
-  { value: "lowest", name: "nejlevnější" },
-  { value: "highest", name: "nejdražší" },
-  { value: "rating", name: "hodnocení" },
-]
+import { permanentRedirect } from "next/navigation"
+import SearchResults, {
+  type SearchFilters,
+} from "@/components/shared/search-results"
+import { getWineCategoryByName } from "@/lib/constants/categories"
 
 export async function generateMetadata(props: {
   searchParams: Promise<{
@@ -75,250 +35,48 @@ export async function generateMetadata(props: {
   } else {
     return {
       title: "Naše vína",
+      description:
+        "Všechna vína z vinařství Iris v Pavlově na Pálavě. Bílá, červená a růžová moravská vína přímo od výrobce. Objednejte online.",
+      alternates: { canonical: "/hledat" },
     }
   }
 }
 
 const SearchPage = async (props: {
-  searchParams: Promise<{
-    q?: string
-    category?: string
-    price?: string
-    rating?: string
-    sort?: string
-    page?: string
-  }>
+  searchParams: Promise<SearchFilters>
 }) => {
-  const {
-    q = "all",
-    category = "all",
-    price = "all",
-    rating = "all",
-    sort = "newest",
-    page = "1",
-  } = await props.searchParams
+  const filters = await props.searchParams
+  const { q = "all", category = "all" } = filters
 
-  // Construct filter url
-  const getFilterUrl = ({
-    c,
-    p,
-    s,
-    r,
-    pg,
-  }: {
-    c?: string
-    p?: string
-    s?: string
-    r?: string
-    pg?: string
-  }) => {
-    const params = { q, category, price, rating, sort, page }
-
-    if (c) params.category = c
-    if (p) params.price = p
-    if (s) params.sort = s
-    if (r) params.rating = r
-    if (pg) params.page = pg
-
-    return `/hledat?${new URLSearchParams(params).toString()}`
+  // Kategorie bez fulltextu má čistou URL /vina/<slug> (filtry se přenesou)
+  const clean = getWineCategoryByName(category)
+  if (clean && (q === "all" || q === "")) {
+    const rest = new URLSearchParams()
+    for (const key of ["price", "rating", "sort", "page"] as const) {
+      const v = filters[key]
+      if (v && v !== "all" && v !== "newest" && !(key === "page" && v === "1"))
+        rest.set(key, v)
+    }
+    const qs = rest.toString()
+    permanentRedirect(`/vina/${clean.slug}${qs ? `?${qs}` : ""}`)
   }
 
-  // Tři nezávislé DB čtení paralelně, ať se nečekají v řadě.
-  // Cart se načítá jednou pro celý list (viz ProductCard refactor).
-  const [products, categories, cart] = await Promise.all([
-    getAllProductsCached({
-      query: q,
-      category,
-      price,
-      rating,
-      sort,
-      page: Number(page),
-    }),
-    getAllCategories(),
-    getMyCart(),
-  ])
+  const { q: query = "all" } = filters
+  const isSearch = query !== "all" && query.trim() !== ""
 
   return (
-    <div className="grid lg:grid-cols-5 lg:gap-5">
-      <div className="filter-links lg:mt-[68px] bg-gray-100 rounded-lg p-4">
-        {/* Category Links */}
-        <div className="mb-2">Kategorie</div>
-        <div>
-          <ul className="flex justify-between lg:block lg:space-y-1 text-sm flex-wrap">
-            <li className="min-w-24 mb-4 lg:mb-0">
-              <Link
-                className={`${
-                  (category === "all" || category === "") && "font-bold"
-                }`}
-                href={getFilterUrl({ c: "all" })}
-              >
-                Vše
-              </Link>
-            </li>
-            {categories.map((x) => (
-              <li key={x.category} className="min-w-24 mb-4 md:mb-0">
-                <Link
-                  className={`${category === x.category && "font-bold"}`}
-                  href={getFilterUrl({ c: x.category })}
-                >
-                  {x.category}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        {/* Price Links */}
-        <div className="hidden lg:block mb-2 mt-8">Cena</div>
-        <div className="hidden  lg:block">
-          <ul className="space-y-1 text-sm">
-            <li>
-              <Link
-                className={`${price === "all" && "font-bold"}`}
-                href={getFilterUrl({ p: "all" })}
-              >
-                Vše
-              </Link>
-            </li>
-            {prices.map((p) => (
-              <li key={p.value}>
-                <Link
-                  className={`${price === p.value && "font-bold"}`}
-                  href={getFilterUrl({ p: p.value })}
-                >
-                  {p.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        {/* Rating Links */}
-        <div className="hidden  lg:block mb-2 mt-8">Hodnocení zákazníků</div>
-        <div className="hidden  lg:block">
-          <ul className="space-y-1 text-sm">
-            <li>
-              <Link
-                className={`${rating === "all" && "font-bold"}`}
-                href={getFilterUrl({ r: "all" })}
-              >
-                Vše
-              </Link>
-            </li>
-            {ratings.map((r) => (
-              <li key={r}>
-                <Link
-                  className={`${rating === r.toString() && "font-bold"}`}
-                  href={getFilterUrl({ r: `${r}` })}
-                >
-                  {`${r} hvězd a více`}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <h1 className="text-2xl md:text-3xl font-bold font-cairo">
+          {isSearch ? `Hledání: ${query}` : "Naše vína z Moravy a Pálavy"}
+        </h1>
+        <p className="text-muted-foreground max-w-3xl">
+          {isSearch
+            ? "Výsledky hledání v nabídce vinařství Iris z Pavlova."
+            : "Všechna vína z vinařství Iris v Pavlově na Pálavě. Bílá, červená i růžová vína přímo od výrobce."}
+        </p>
       </div>
-      <div className="lg:col-span-4 space-y-4">
-        <div className="flex-between my-4">
-          <div className="flex items-center text-xs flex-wrap gap-1 mr-4">
-            {q !== "all" && q !== "" && "Hledat: " + q}
-            {category !== "all" && category !== "" && (
-              <>
-                kategorie: <span className="font-bold ml-1">{category}</span>
-              </>
-            )}
-            {price !== "all" && (
-              <>
-                cena: <span className="font-bold ml-1">{price} Kč</span>
-              </>
-            )}
-            {rating !== "all" && (
-              <>
-                hodnocení:{" "}
-                <span className="font-bold ml-1">{rating} hvězd a více</span>
-              </>
-            )}
-            &nbsp;
-            {(q !== "all" && q !== "") ||
-            (category !== "all" && category !== "") ||
-            rating !== "all" ||
-            price !== "all" ? (
-              <Link href="/hledat" className="ml-4 underline font-normal">
-                zrušit
-              </Link>
-            ) : null}
-          </div>
-          <div className="text-sm flex flex-wrap">
-            <div className="hidden lg:block">
-              <ButtonGroup>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="text-xs hover:bg-white cursor-default"
-                >
-                  Řadit podle:
-                </Button>
-                {sortOrders.map((s) => (
-                  <Button variant="outline" size="sm" asChild key={s.value}>
-                    <Link
-                      className={`text-xs ${
-                        sort == s.value &&
-                        "font-bold bg-black text-white hover:bg-black hover:text-white"
-                      }`}
-                      href={getFilterUrl({ s: s.value })}
-                    >
-                      {s.name}
-                    </Link>
-                  </Button>
-                ))}
-              </ButtonGroup>
-            </div>
-            <div className="lg:hidden">
-              <ButtonGroup>
-                <Button variant="outline" size="sm">
-                  Řadit podle:
-                </Button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="!pl-2">
-                      <ChevronDownIcon />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="[--radius:1rem]">
-                    <DropdownMenuGroup>
-                      {sortOrders.map((s) => (
-                        <DropdownMenuItem asChild key={s.value}>
-                          <Link
-                            className={`text-xs ${
-                              sort == s.value &&
-                              "font-bold bg-black text-white hover:bg-black hover:text-white"
-                            }`}
-                            href={getFilterUrl({ s: s.value })}
-                          >
-                            {s.name}
-                          </Link>
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuGroup>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </ButtonGroup>
-            </div>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-2 sm:gap-4 md:grid-cols-3">
-          {products.data.length === 0 && <div>Žádný produkt nenalezen.</div>}
-          {products.data.map((product) => (
-            <ProductCard key={product.id} cart={cart} product={product} />
-          ))}
-        </div>
-        {products.totalPages > 1 && (
-          <div className="flex justify-center mt-6">
-            <Pagination
-              page={Number(page)}
-              totalPages={products.totalPages}
-            />
-          </div>
-        )}
-      </div>
+      <SearchResults filters={filters} />
     </div>
   )
 }

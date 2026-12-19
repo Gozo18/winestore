@@ -5,17 +5,17 @@ import Image from "next/image"
 const links = [
   { href: "/hledat", label: "všechna vína", image: "/images/miniatura.png" },
   {
-    href: "/hledat?category=bílé+víno",
+    href: "/vina/bila",
     label: "bílá vína",
     image: "/images/miniaturabila.png",
   },
   {
-    href: "/hledat?category=červené+víno",
+    href: "/vina/cervena",
     label: "červená vína",
     image: "/images/miniaturacervena.png",
   },
   {
-    href: "/hledat?category=růžové+víno",
+    href: "/vina/ruzova",
     label: "růžová vína",
     image: "/images/miniaturaruzova.png",
   },

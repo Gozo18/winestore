@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next"
+import { SERVER_URL } from "@/lib/constants"
 
 // Slušné boty (Google, Bing…) se tímhle řídí; zlé ne – ty je třeba řešit
 // na úrovni hostingu (firewall / rate limit). Zakazujeme hlavně cesty, které
@@ -42,5 +43,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: "/",
       },
     ],
+    sitemap: `${SERVER_URL.replace(/\/$/, "")}/sitemap.xml`,
   }
 }
