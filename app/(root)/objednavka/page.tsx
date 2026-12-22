@@ -116,6 +116,7 @@ const PlaceOrderPage = async () => {
                         >
                           <Image
                             src={item.image}
+                            unoptimized
                             alt={item.name}
                             width={50}
                             height={50}

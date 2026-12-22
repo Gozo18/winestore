@@ -19,6 +19,7 @@ const ProductImages = ({
       <div className="flex justify-center">
         <Image
           src={images[current]}
+          unoptimized
           width={400}
           height={400}
           sizes="(min-width: 768px) 400px, 200px"
@@ -39,6 +40,7 @@ const ProductImages = ({
             <div key={index}>
               <Image
                 src={image}
+                unoptimized
                 width={100}
                 height={100}
                 sizes="(min-width: 768px) 100px, 60px"

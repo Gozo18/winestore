@@ -422,6 +422,7 @@ const ProductForm = ({
                         <div key={image} className="relative group w-20 h-20">
                           <Image
                             src={image}
+                            unoptimized
                             alt="produktový obrázek"
                             className="w-20 h-20 object-cover object-center rounded-sm"
                             width={100}
@@ -496,6 +497,7 @@ const ProductForm = ({
               {isFeatured && banner && (
                 <Image
                   src={banner}
+                  unoptimized
                   alt="banner image"
                   className="w-full object-cover object-center rounded-sm"
                   width={1920}

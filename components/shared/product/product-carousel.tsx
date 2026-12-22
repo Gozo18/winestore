@@ -55,6 +55,7 @@ const ProductCarousel = ({ data }: { data: Product[] }) => {
                 <div className="relative mx-auto w-full aspect-[1240/500] bg-muted animate-pulse overflow-hidden">
                   <Image
                     src={product.banner!}
+                    unoptimized
                     alt={product.name}
                     fill
                     sizes="(max-width: 1240px) 100vw, 1240px"

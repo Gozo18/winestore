@@ -19,6 +19,7 @@ const ProductCardImage = ({ src, alt, priority = false }: Props) => {
     >
       <Image
         src={src}
+        unoptimized
         alt={alt}
         fill
         sizes="(min-width: 1024px) 250px, 150px"
