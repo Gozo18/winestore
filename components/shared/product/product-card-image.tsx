@@ -24,7 +24,7 @@ const ProductCardImage = ({ src, alt, priority = false }: Props) => {
         fill
         sizes="(min-width: 1024px) 250px, 150px"
         priority={priority}
-        className="object-cover"
+        className="object-cover mix-blend-multiply"
         onLoad={(e) => {
           e.currentTarget.parentElement?.classList.remove(
             "animate-pulse",

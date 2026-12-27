@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 const ObchodniPodminkyPage = () => {
   return (
     <div className="max-w-3xl mx-auto py-8 px-4 space-y-8">
-      <h1 className="text-3xl font-bold font-cairo">Obchodní podmínky</h1>
+      <h1 className="text-4xl font-semibold font-display">Obchodní podmínky</h1>
       <p className="text-muted-foreground text-sm">Platné od 1. 1. 2025</p>
 
       <section className="space-y-3">

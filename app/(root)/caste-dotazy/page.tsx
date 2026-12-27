@@ -105,7 +105,7 @@ const FaqPage = () => {
         }}
       />
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold font-cairo">Časté dotazy</h1>
+        <h1 className="text-4xl font-semibold font-display">Časté dotazy</h1>
         <p className="text-muted-foreground">
           Nenašli jste odpověď?{" "}
           <Link href="/kontakt" className="underline text-foreground">
@@ -123,7 +123,7 @@ const FaqPage = () => {
       </div>
       {groups.map((group) => (
         <section key={group.heading} className="space-y-3">
-          <h2 className="text-xl font-bold font-cairo">{group.heading}</h2>
+          <h2 className="text-2xl font-semibold font-display">{group.heading}</h2>
           {group.items.map((item) => (
             <details key={item.q} className="rounded-lg border p-4">
               <summary className="cursor-pointer font-semibold">

@@ -27,17 +27,17 @@ const boxes = [
 const IconBoxes = () => {
   return (
     <div>
-      <Card>
+      <Card className="border-x-0 border-gold/50 bg-transparent rounded-none shadow-none">
         <CardContent className="grid md:grid-cols-4 gap-6 p-6">
           {boxes.map(({ icon: Icon, title, description }) => (
             <div
               key={title}
               className="flex flex-col items-center text-center gap-3"
             >
-              <div className="flex items-center justify-center w-14 h-14 rounded-full bg-rose-50 text-rose-700">
+              <div className="flex items-center justify-center w-14 h-14 rounded-full border border-gold text-plum">
                 <Icon size={28} strokeWidth={1.5} />
               </div>
-              <div className="text-sm font-bold">{title}</div>
+              <div className="font-display text-xl font-semibold">{title}</div>
               <div className="text-sm text-muted-foreground">{description}</div>
             </div>
           ))}

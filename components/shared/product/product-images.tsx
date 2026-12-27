@@ -23,7 +23,7 @@ const ProductImages = ({
           width={400}
           height={400}
           sizes="(min-width: 768px) 400px, 200px"
-          className="w-[200px] md:w-[400px] h-auto min-h-[300px] object-cover object-center"
+          className="w-[200px] md:w-[400px] h-auto min-h-[300px] object-cover object-center mix-blend-multiply dark:mix-blend-normal"
           alt={`${brand} - ${name}`}
         />
       </div>
@@ -33,8 +33,8 @@ const ProductImages = ({
             key={index}
             onClick={() => setCurrent(index)}
             className={cn(
-              "border mr-2 cursor-pointer hover:border-orange-600",
-              current === index && "border-orange-500",
+              "border mr-2 cursor-pointer hover:border-gold bg-white",
+              current === index && "border-gold",
             )}
           >
             <div key={index}>

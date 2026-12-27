@@ -31,7 +31,7 @@ const AdminOverviewPage = async () => {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm md:text-lg font-medium">
+            <CardTitle className="font-sans text-sm font-medium md:text-base">
               Celkový obrat
             </CardTitle>
             <BadgeDollarSign />
@@ -46,7 +46,7 @@ const AdminOverviewPage = async () => {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm md:text-lg font-medium">
+            <CardTitle className="font-sans text-sm font-medium md:text-base">
               Prodeje
             </CardTitle>
             <CreditCard />
@@ -59,7 +59,7 @@ const AdminOverviewPage = async () => {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm md:text-lg font-medium">
+            <CardTitle className="font-sans text-sm font-medium md:text-base">
               Zákazníci
             </CardTitle>
             <Users />
@@ -72,7 +72,7 @@ const AdminOverviewPage = async () => {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm md:text-lg font-medium">
+            <CardTitle className="font-sans text-sm font-medium md:text-base">
               Produkty
             </CardTitle>
             <Barcode />
@@ -87,7 +87,7 @@ const AdminOverviewPage = async () => {
       <div className="md:grid md:gap-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="w-full md:w-auto md:col-span-4 my-4 md:my-0">
           <CardHeader>
-            <CardTitle className="text-sm md:text-lg font-medium">
+            <CardTitle className="font-sans text-sm font-medium md:text-base">
               Přehled
             </CardTitle>
           </CardHeader>
@@ -101,7 +101,7 @@ const AdminOverviewPage = async () => {
         </Card>
         <Card className="md:col-span-3">
           <CardHeader>
-            <CardTitle className="text-sm md:text-lg font-medium">
+            <CardTitle className="font-sans text-sm font-medium md:text-base">
               Poslední objednávky
             </CardTitle>
           </CardHeader>

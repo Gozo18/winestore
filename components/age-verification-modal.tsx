@@ -1,5 +1,6 @@
 "use client"
 
+import Wordmark from "@/components/shared/wordmark"
 import { useState, useEffect } from "react"
 import {
   Dialog,
@@ -10,7 +11,6 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import Image from "next/image"
 
 const STORAGE_KEY = "age_verified"
 
@@ -33,39 +33,33 @@ export default function AgeVerificationModal() {
 
   return (
     <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent className="max-w-md text-center bg-white border border-black/20 shadow-2xl [&>button]:hidden">
+      <DialogContent className="max-w-md text-center bg-card border shadow-2xl [&>button]:hidden">
         {/* Top accent line */}
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/40 to-transparent rounded-t-lg" />
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent rounded-t-lg" />
 
         <DialogHeader className="items-center gap-2">
           {/* Decorative */}
-          <p className="text-black/20 text-xs tracking-[0.4em] select-none">
+          <p className="text-gold text-xs tracking-[0.4em] select-none">
             ❧ ✦ ❧ ✦ ❧
           </p>
 
-          <Image
-            src="/images/logo_only.png"
-            alt="logo"
-            width={80}
-            height={80}
-            className="mx-auto mb-6"
-          />
+          <Wordmark className="w-[150px] mx-auto" />
 
-          <DialogTitle className="text-2xl text-black tracking-wide">
+          <DialogTitle className="font-display text-3xl font-medium">
             Vítejte ve Víno Iris
           </DialogTitle>
 
-          <DialogDescription className="text-black/50 text-sm tracking-wide">
+          <DialogDescription className="text-muted-foreground text-sm tracking-wide">
             Tento web obsahuje alkoholické nápoje.
           </DialogDescription>
         </DialogHeader>
 
         {/* Age box */}
-        <div className="border border-black/15 bg-black/5 rounded-sm px-6 py-5 my-2">
-          <span className="block font-serif text-4xl text-black leading-none mb-2">
+        <div className="border border-gold/50 rounded-sm px-6 py-5 my-2">
+          <span className="block font-display text-5xl lining-nums leading-none mb-2">
             18+
           </span>
-          <p className="text-black/60 text-sm tracking-wide">
+          <p className="text-muted-foreground text-sm tracking-wide">
             Je vám 18 let nebo více?
           </p>
         </div>
@@ -73,16 +67,15 @@ export default function AgeVerificationModal() {
         <DialogFooter className="flex-col gap-3 sm:flex-col">
           <Button
             onClick={handleConfirm}
-            className="w-full bg-black hover:bg-black/90
-              text-white uppercase text-sm"
+            className="w-full uppercase text-sm"
           >
             Ano, je mi 18+
           </Button>
           <Button
             variant="ghost"
             onClick={handleDeny}
-            className="w-full text-black/50 hover:text-black/60
-              hover:bg-transparent border border-black/10 hover:border-black/20
+            className="w-full text-muted-foreground hover:text-foreground
+              hover:bg-transparent border hover:border-gold
               text-sm tracking-wide transition-all duration-200 cursor-pointer !mx-0"
           >
             Ne, je mi méně než 18
@@ -90,13 +83,13 @@ export default function AgeVerificationModal() {
         </DialogFooter>
 
         {/* Disclaimer */}
-        <p className="text-black/50 text-xs leading-relaxed tracking-wide mt-1">
+        <p className="text-muted-foreground text-xs leading-relaxed tracking-wide mt-1">
           Vstupem potvrzujete, že jste dosáhli zákonného věku pro konzumaci
           alkoholu ve vaší zemi. Alkohol škodí zdraví — pijte zodpovědně.
         </p>
 
         {/* Decorative */}
-        <p className="text-black/20 text-xs tracking-[0.4em] select-none">
+        <p className="text-gold text-xs tracking-[0.4em] select-none">
           ❧ ✦ ❧ ✦ ❧
         </p>
       </DialogContent>

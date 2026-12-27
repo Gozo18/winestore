@@ -47,7 +47,7 @@ const AdminOrdersPage = async (props: {
         )}
       </div>
       <div className="overflow-x-auto">
-        <Table>
+        <Table className="whitespace-nowrap">
           <TableHeader className="text-xs md:text-base">
             <TableRow>
               <TableHead>ID</TableHead>

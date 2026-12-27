@@ -28,9 +28,9 @@ const OrdersPage = async (props: {
 
   return (
     <div className="space-y-2">
-      <h2 className="h2-bold text-lg md:text-xl">Moje objednávky</h2>
+      <h2 className="h2-bold">Moje objednávky</h2>
       <div className="overflow-x-auto">
-        <Table className="text-xs md:text-base">
+        <Table className="whitespace-nowrap text-xs md:text-base">
           <TableHeader>
             <TableRow>
               <TableHead>ID</TableHead>

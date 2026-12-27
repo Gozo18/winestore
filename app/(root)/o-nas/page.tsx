@@ -44,7 +44,7 @@ const AboutPage = () => {
   return (
     <article className="max-w-3xl mx-auto py-8 px-4 space-y-8">
       <div className="space-y-3">
-        <h1 className="text-3xl font-bold font-cairo">
+        <h1 className="text-4xl font-semibold font-display">
           Malé vinařství pod Pálavou
         </h1>
         <p className="text-muted-foreground">
@@ -55,7 +55,7 @@ const AboutPage = () => {
       </div>
       {sections.map((s) => (
         <section key={s.heading} className="space-y-2">
-          <h2 className="text-xl font-bold font-cairo">{s.heading}</h2>
+          <h2 className="text-2xl font-semibold font-display">{s.heading}</h2>
           <p className="text-muted-foreground">{s.text}</p>
         </section>
       ))}
@@ -63,7 +63,7 @@ const AboutPage = () => {
         <Link href="/hledat">Prohlédnout naše vína</Link>
       </Button>
       <section className="rounded-lg border p-5 space-y-3">
-        <h2 className="text-xl font-bold font-cairo">Zastavte se za námi</h2>
+        <h2 className="text-2xl font-semibold font-display">Zastavte se za námi</h2>
         <address className="not-italic text-muted-foreground space-y-1">
           <p>
             {CONTACT.street}, {CONTACT.city}

@@ -197,6 +197,16 @@ export async function deleteProduct(id: string) {
 
     if (!productExists) throw new Error("Produkt nenalezen")
 
+    // Objednané víno musí zůstat, jinak by zmizelo z historie objednávek.
+    const ordered = await prisma.orderItem.count({ where: { productId: id } })
+    if (ordered > 0) {
+      return {
+        success: false,
+        message:
+          "Víno už je v objednávkách, proto ho nelze smazat. Nastavte mu sklad na 0 a bude se zobrazovat jako vyprodané.",
+      }
+    }
+
     await prisma.product.delete({ where: { id } })
 
     revalidatePath("/admin/produkty")

@@ -147,7 +147,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                 <span>Cena bez DPH:</span>{" "}
                 <span>{formatCurrency(cart.taxPrice)}</span>
               </p>
-              <p className="text-black/50 text-xs">
+              <p className="text-muted-foreground text-xs">
                 Cenu dopravy si zvolíte v dalším kroku.
               </p>
               <Separator />

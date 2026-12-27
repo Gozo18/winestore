@@ -19,77 +19,95 @@
   }
 
   .h1-bold {
-    @apply font-bold text-3xl lg:text-4xl;
+    @apply font-display font-semibold text-4xl lg:text-5xl;
   }
 
   .h2-bold {
-    @apply font-bold text-2xl lg:text-3xl;
+    @apply font-display font-semibold text-3xl lg:text-4xl;
   }
 
   .h3-bold {
-    @apply font-bold text-xl lg:text-2xl;
+    @apply font-display font-semibold text-2xl lg:text-3xl;
+  }
+
+  /* drobný prostrkaný nadtitulek z letáku */
+  .eyebrow {
+    @apply text-xs font-medium uppercase tracking-[0.3em] text-plum;
+  }
+
+  /* položka spodní lišty na mobilu */
+  .tab-item {
+    @apply relative flex flex-1 flex-col items-center justify-center gap-1 text-[10px] uppercase tracking-[0.18em];
+  }
+  .tab-item-active {
+    @apply text-plum before:absolute before:-top-px before:h-0.5 before:w-10 before:bg-gold before:content-[''];
+  }
+
+  /* krátká zlatá linka pod nadpisem */
+  .gold-rule {
+    @apply block h-px w-14 bg-gold;
   }
 }
 
+/* Víno Iris: barvy podle banneru a letáku (krémový papír, tmavý inkoust,
+   švestková, zlatá linka). */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
+    --background: 40 27% 93%;
+    --foreground: 273 51% 13%;
+    --card: 40 33% 96%;
+    --card-foreground: 273 51% 13%;
+    --popover: 40 33% 97%;
+    --popover-foreground: 273 51% 13%;
+    --primary: 273 51% 13%;
+    --primary-foreground: 40 27% 95%;
+    --secondary: 40 24% 88%;
+    --secondary-foreground: 273 51% 13%;
+    --muted: 40 22% 89%;
+    --muted-foreground: 272 10% 39%;
+    --accent: 40 24% 87%;
+    --accent-foreground: 273 51% 13%;
+    --destructive: 0 68% 45%;
+    --destructive-foreground: 40 27% 95%;
+    --border: 38 28% 81%;
+    --input: 38 24% 74%;
+    --ring: 276 33% 32%;
+    --plum: 276 33% 32%;
+    --gold: 39 59% 45%;
+    --chart-1: 276 33% 40%;
+    --chart-2: 326 55% 48%;
+    --chart-3: 39 59% 45%;
+    --chart-4: 78 30% 42%;
+    --chart-5: 222 30% 55%;
+    --radius: 0.25rem;
   }
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-  }
-}
-
-@layer base {
-  body {
-    @apply bg-background text-foreground;
+    --background: 273 36% 8%;
+    --foreground: 40 27% 92%;
+    --card: 273 30% 11%;
+    --card-foreground: 40 27% 92%;
+    --popover: 273 30% 11%;
+    --popover-foreground: 40 27% 92%;
+    --primary: 40 27% 92%;
+    --primary-foreground: 273 51% 13%;
+    --secondary: 273 22% 17%;
+    --secondary-foreground: 40 27% 92%;
+    --muted: 273 22% 16%;
+    --muted-foreground: 40 10% 68%;
+    --accent: 273 22% 18%;
+    --accent-foreground: 40 27% 92%;
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 40 27% 95%;
+    --border: 273 18% 22%;
+    --input: 273 16% 30%;
+    --ring: 276 40% 75%;
+    --plum: 276 40% 76%;
+    --gold: 39 58% 55%;
+    --chart-1: 276 45% 65%;
+    --chart-2: 326 60% 62%;
+    --chart-3: 39 58% 55%;
+    --chart-4: 78 35% 55%;
+    --chart-5: 222 45% 70%;
   }
 }
 

@@ -69,14 +69,14 @@ const EventsPage = () => {
 
       {events.length > 0 && (
         <section className="space-y-4">
-          <h2 className="text-2xl font-bold font-cairo">Nejbližší termíny</h2>
+          <h2 className="text-3xl font-semibold font-display">Nejbližší termíny</h2>
           <ul className="space-y-4">
             {events.map((e) => (
               <li
                 key={`${e.name}-${e.start}`}
                 className="rounded-lg border p-5 space-y-2"
               >
-                <h3 className="text-xl font-bold font-cairo">{e.name}</h3>
+                <h3 className="text-2xl font-semibold font-display">{e.name}</h3>
                 <p className="flex items-center gap-2 text-sm">
                   <CalendarDays className="h-4 w-4 shrink-0" />
                   {formatRange(e)}

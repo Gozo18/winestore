@@ -36,6 +36,9 @@ const prices = [
 
 const ratings = [4, 3, 2, 1]
 
+const starsLabel = (n: number) =>
+  n === 1 ? "hvězda" : n < 5 ? "hvězdy" : "hvězd"
+
 const sortOrders = [
   { value: "newest", name: "nejnovější" },
   { value: "sugar-low", name: "nejsušší" },
@@ -119,7 +122,7 @@ const SearchResults = async (props: { filters: SearchFilters }) => {
 
   return (
     <div className="grid lg:grid-cols-5 lg:gap-5">
-      <div className="filter-links lg:mt-[68px] bg-gray-100 rounded-lg p-4">
+      <div className="filter-links lg:mt-[68px] bg-muted rounded-lg p-4">
         {/* Category Links */}
         <div className="mb-2">Kategorie</div>
         <div>
@@ -188,7 +191,7 @@ const SearchResults = async (props: { filters: SearchFilters }) => {
                   className={`${rating === r.toString() && "font-bold"}`}
                   href={getFilterUrl({ r: `${r}` })}
                 >
-                  {`${r} hvězd a více`}
+                  {`${r} ${starsLabel(r)} a více`}
                 </Link>
               </li>
             ))}
@@ -212,7 +215,7 @@ const SearchResults = async (props: { filters: SearchFilters }) => {
             {rating !== "all" && (
               <>
                 hodnocení:{" "}
-                <span className="font-bold ml-1">{rating} hvězd a více</span>
+                <span className="font-bold ml-1">{rating} {starsLabel(Number(rating))} a více</span>
               </>
             )}
             &nbsp;
@@ -240,7 +243,7 @@ const SearchResults = async (props: { filters: SearchFilters }) => {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="text-xs hover:bg-white cursor-default"
+                  className="text-xs hover:bg-card cursor-default"
                 >
                   Řadit podle:
                 </Button>
@@ -249,7 +252,7 @@ const SearchResults = async (props: { filters: SearchFilters }) => {
                     <Link
                       className={`text-xs ${
                         sort == s.value &&
-                        "font-bold bg-black text-white hover:bg-black hover:text-white"
+                        "font-bold bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground"
                       }`}
                       href={getFilterUrl({ s: s.value })}
                     >
@@ -277,7 +280,7 @@ const SearchResults = async (props: { filters: SearchFilters }) => {
                           <Link
                             className={`text-xs ${
                               sort == s.value &&
-                              "font-bold bg-black text-white hover:bg-black hover:text-white"
+                              "font-bold bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground"
                             }`}
                             href={getFilterUrl({ s: s.value })}
                           >
