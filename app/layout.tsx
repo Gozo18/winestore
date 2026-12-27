@@ -1,23 +1,26 @@
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import { Cormorant_Garamond, Jost } from "next/font/google"
 import "@/assets/styles/globals.css"
 import { APP_NAME, APP_DESCRIPTION, SERVER_URL } from "@/lib/constants"
 import { ThemeProvider } from "next-themes"
 import { Toaster } from "@/components/ui/toaster"
-import { Cairo_Play } from "next/font/google"
 import CookieConsent from "@/components/cookie-consent"
 import GoogleAnalytics from "@/components/google-analytics"
 
-// Cairo Play se používá jen na latinkových nadpisech (názvy vín, brand text).
-// Arabský subset stahoval ~stovky kB navíc bez využití — držet jen latinku.
-// Když někdy přibude arabský obsah, vrátit "arabic" zpět.
-const cairoPlay = Cairo_Play({
-  subsets: ["latin"],
-  variable: "--font-cairo-play",
+// Stejná dvojice písem jako na tiskovinách. latin-ext kvůli české diakritice.
+const display = Cormorant_Garamond({
+  subsets: ["latin", "latin-ext"],
+  weight: ["500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-display",
   display: "swap",
 })
 
-const inter = Inter({ subsets: ["latin"] })
+const body = Jost({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-body",
+  display: "swap",
+})
 
 export const metadata: Metadata = {
   title: {
@@ -34,8 +37,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="cs" suppressHydrationWarning className={cairoPlay.variable}>
-      <body className={`${inter.className} antialiased`}>
+    <html lang="cs" suppressHydrationWarning className={`${display.variable} ${body.variable}`}>
+      <body className={`font-sans antialiased`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

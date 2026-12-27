@@ -8,7 +8,7 @@ const Loading = () => {
         justifyContent: "center",
         alignItems: "center",
         height: "100vh",
-        width: "100vw",
+        width: "100%",
       }}
     >
       <Spinner className="size-8" />

@@ -19,7 +19,7 @@ const ProductList = async ({
 
   return (
     <div className="my-4 md:my-10">
-      <h2 className="font-bold font-cairo text-xl lg:text-2xl mb-4 text-center">
+      <h2 className="font-semibold font-display text-2xl lg:text-3xl mb-4 text-center">
         {title}
       </h2>
       {data.length > 0 ? (

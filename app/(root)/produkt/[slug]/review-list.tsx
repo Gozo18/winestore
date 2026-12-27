@@ -56,7 +56,7 @@ const ReviewList = ({
         <div>
           Prosím,
           <Link
-            className="text-blue-700 px-2"
+            className="text-plum underline px-2"
             href={`/prihlaseni?callbackUrl=/produkt/${productSlug}`}
           >
             přihlaste se,

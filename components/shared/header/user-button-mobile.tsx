@@ -23,7 +23,7 @@ const UserButtonMobile = async () => {
 
   return (
     <div className="flex lg:hidden flex-col w-full">
-      <div className="filter-links bg-gray-100 rounded-lg p-4">
+      <div className="filter-links bg-muted rounded-lg p-4">
         <span className="py-6 h-6 flex items-center">Kategorie</span>
         <SheetClose asChild>
           <Link

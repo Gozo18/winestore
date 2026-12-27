@@ -11,19 +11,19 @@ import ProductCardImage from "./product-card-image"
 // rodičovský list (ProductList) jednou a předá ho přes props.
 const ProductCard = ({ cart, product }: { cart?: Cart; product: Product }) => {
   return (
-    <Card className="w-full">
-      <CardHeader className="p-0 items-center">
+    <Card className="w-full overflow-hidden shadow-none transition-colors hover:border-gold">
+      <CardHeader className="p-0 items-center bg-[#fbfaf7]">
         <Link href={`/produkt/${product.slug}`} className="mt-2">
           <ProductCardImage src={product.images[0]} alt={product.name} />
         </Link>
       </CardHeader>
       <CardContent className="p-1 sm:p-4 grid gap-4">
-        <div className="text-sm text-center font-cairo">{product.brand}</div>
-        <Link href={`/produkt/${product.slug}`} className="h-12 text-center">
-          <h2 className="font-bold font-cairo text-sm sm:text-base">
+        <div className="eyebrow text-center">{product.brand}</div>
+        <Link href={`/produkt/${product.slug}`} className="min-h-12 text-center">
+          <h2 className="font-display font-semibold leading-tight text-lg sm:text-xl">
             {product.sort} {product.year}
             <br />
-            <span className="font-medium">
+            <span className="font-medium italic text-plum">
               {product.attribute} {product.sweetCat}
             </span>
           </h2>

@@ -16,9 +16,9 @@ const UserButton = async () => {
 
   if (!session) {
     return (
-      <Button asChild>
-        <Link href="/prihlaseni">
-          <UserIcon /> Přihlásit
+      <Button asChild variant="ghost" size="icon">
+        <Link href="/prihlaseni" aria-label="Přihlásit" title="Přihlásit">
+          <UserIcon className="!size-5" />
         </Link>
       </Button>
     )
@@ -33,7 +33,7 @@ const UserButton = async () => {
           <div className="flex items-center">
             <Button
               variant="ghost"
-              className="relative w-8 h-8 rounded-full ml-2 flex items-center justify-center bg-gray-200"
+              className="relative w-8 h-8 rounded-full ml-2 flex items-center justify-center bg-muted"
             >
               {firstInitial}
             </Button>

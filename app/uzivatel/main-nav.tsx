@@ -22,7 +22,7 @@ const MainNav = ({
   const pathname = usePathname()
   return (
     <nav
-      className={cn("flex items-center space-x-4 lg:space-x-6", className)}
+      className={cn("flex items-center gap-8", className)}
       {...props}
     >
       {links.map((item) => (
@@ -30,8 +30,10 @@ const MainNav = ({
           key={item.href}
           href={item.href}
           className={cn(
-            "text-sm font-medium transition-colors hover:text-primary",
-            pathname.includes(item.href) ? "" : "text-muted-foreground"
+            "-mb-px border-b py-3 text-xs uppercase tracking-[0.2em] transition-colors hover:text-plum",
+            pathname.includes(item.href)
+              ? "border-gold text-plum"
+              : "border-transparent text-muted-foreground"
           )}
         >
           {item.title}

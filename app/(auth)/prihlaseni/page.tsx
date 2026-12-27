@@ -1,3 +1,4 @@
+import Wordmark from "@/components/shared/wordmark"
 import {
   Card,
   CardContent,
@@ -5,9 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { APP_NAME } from "@/lib/constants"
 import { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import CredentialsSignInForm from "./credentials-signin-form"
 import { auth } from "@/auth"
@@ -35,13 +34,7 @@ const SignInPage = async (props: {
       <Card>
         <CardHeader className="space-y-4">
           <Link href="/" className="flex-center">
-            <Image
-              src="/images/logo_only.png"
-              width={100}
-              height={100}
-              alt={`${APP_NAME} logo`}
-              priority={true}
-            />
+            <Wordmark className="w-[150px] mx-auto" />
           </Link>
           <CardTitle className="text-center">Přihlášení</CardTitle>
           <CardDescription className="text-center">

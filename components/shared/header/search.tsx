@@ -65,38 +65,38 @@ const Search = ({ products }: ProductSearchProps) => {
   }, [])
 
   return (
-    <div ref={wrapperRef}>
+    <div ref={wrapperRef} className="w-full max-w-[280px] lg:max-w-[220px] xl:max-w-[260px]">
       <form action="/hledat" method="GET" onSubmit={() => setIsOpen(false)}>
-        <div className="relative flex">
-          <div>
+        <div className="relative flex items-center border-b border-input focus-within:border-gold">
+          <div className="min-w-0 flex-1">
             <Input
               name="q"
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Hledat..."
-              className="w-[170px] min-[320px]:w-[200px] sm:w-[250px] lg:w-[300px] xlg:w-[450px] text-sm focus-visible:ring-0 focus-visible:ring-offset-0"
+              className="h-9 w-full rounded-none border-0 bg-transparent px-1 text-sm focus-visible:ring-0 focus-visible:ring-offset-0"
               autoComplete="off"
             />
 
             {/* Autocomplete suggestions */}
             {isOpen && suggestions.length > 0 && (
-              <div className="absolute z-50 w-[250px] lg:w-full bg-white border border-gray-200 rounded-lg shadow-xl mt-2 overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
-                <div className="px-3 py-2 text-[11px] uppercase tracking-wider text-gray-500 bg-gray-50 border-b border-gray-100">
+              <div className="absolute z-50 right-0 w-[250px] lg:w-full bg-popover border rounded-lg shadow-xl mt-2 overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
+                <div className="px-3 py-2 text-[11px] uppercase tracking-wider text-muted-foreground bg-muted border-b">
                   Návrhy
                 </div>
-                <ul className="divide-y divide-gray-100">
+                <ul className="divide-y divide-border">
                   {suggestions.map((product) => (
                     <li key={product.slug}>
                       <Link
                         href={`/produkt/${product.slug}`}
-                        className="group flex items-center gap-3 px-3 py-2.5 text-sm hover:bg-gray-50 transition-colors"
+                        className="group flex items-center gap-3 px-3 py-2.5 text-sm hover:bg-accent transition-colors"
                         onClick={() => {
                           setQuery(product.name)
                           setIsOpen(false)
                         }}
                       >
-                        <div className="shrink-0 w-10 h-10 rounded-md border border-gray-200 bg-white overflow-hidden flex items-center justify-center">
+                        <div className="shrink-0 w-10 h-10 rounded-md border bg-white overflow-hidden flex items-center justify-center">
                           <Image
                             src={product.images[0]}
                             alt={product.name}
@@ -106,7 +106,7 @@ const Search = ({ products }: ProductSearchProps) => {
                             className="object-contain w-full h-full"
                           />
                         </div>
-                        <span className="line-clamp-2 text-gray-800 group-hover:text-primary transition-colors">
+                        <span className="line-clamp-2 text-foreground group-hover:text-primary transition-colors">
                           {product.name}
                         </span>
                       </Link>
@@ -117,7 +117,13 @@ const Search = ({ products }: ProductSearchProps) => {
             )}
           </div>
 
-          <Button type="submit">
+          <Button
+            type="submit"
+            variant="ghost"
+            size="icon"
+            aria-label="Hledat"
+            className="h-9 w-9 shrink-0 hover:bg-transparent hover:text-plum"
+          >
             <SearchIcon />
           </Button>
         </div>

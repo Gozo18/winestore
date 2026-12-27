@@ -67,7 +67,7 @@ const SearchPage = async (props: {
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <h1 className="text-2xl md:text-3xl font-bold font-cairo">
+        <h1 className="text-3xl md:text-4xl font-semibold font-display">
           {isSearch ? `Hledání: ${query}` : "Naše vína z Moravy a Pálavy"}
         </h1>
         <p className="text-muted-foreground max-w-3xl">

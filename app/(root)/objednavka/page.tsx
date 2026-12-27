@@ -152,7 +152,7 @@ const PlaceOrderPage = async () => {
                 <div>
                   Doprava &nbsp;
                   {codFee > 0 && (
-                    <span className="text-black/50 text-sm">
+                    <span className="text-muted-foreground text-sm">
                       (včetně dobírky {COD_SURCHARGE} Kč)
                     </span>
                   )}

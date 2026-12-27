@@ -20,7 +20,7 @@ const CheckoutSteps = ({ current = 0 }) => {
             {step}
           </div>
           {step !== "Potvrdit objednávku" && (
-            <hr className="w-8 md:w-16 border-t border-gray-300 mx-2" />
+            <hr className="w-8 md:w-16 border-t border-gold/50 mx-2" />
           )}
         </React.Fragment>
       ))}

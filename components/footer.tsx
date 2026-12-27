@@ -1,44 +1,80 @@
 import Link from "next/link"
-import Image from "next/image"
 import { APP_NAME } from "@/lib/constants"
+import { CONTACT } from "@/lib/constants/contact"
 import CookieSettingsLink from "@/components/cookie-settings-link"
+import Wordmark from "@/components/shared/wordmark"
+
+const links = [
+  { href: "/hledat", label: "Naše vína" },
+  { href: "/o-nas", label: "O vinařství" },
+  { href: "/akce", label: "Vinařské akce" },
+  { href: "/caste-dotazy", label: "Časté dotazy" },
+  { href: "/kontakt", label: "Kontakt" },
+  { href: "/obchodni-podminky", label: "Obchodní podmínky" },
+]
 
 const Footer = () => {
   const currentYear = new Date().getFullYear()
 
   return (
-    <footer className="border-t">
-      <div className="mb-16 md:mb-8 p-5 flex flex-col items-center gap-2">
-        <div className="flex-center">
-          <Link href="/" className="flex-start">
-            <Image
-              src="/images/logo_only.png"
-              alt={`${APP_NAME} logo`}
-              width={30}
-              height={30}
-              priority={true}
-            />
-            <span className="font-bold font-cairo text-xl mx-3">{APP_NAME}</span>
-          </Link>
-          &copy; {currentYear}
-        </div>
-        <div className="text-sm text-muted-foreground flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-          <Link href="/o-nas" className="hover:underline hover:text-foreground transition-colors">
-            O vinařství
-          </Link>
-          <Link href="/caste-dotazy" className="hover:underline hover:text-foreground transition-colors">
-            Časté dotazy
-          </Link>
-          <Link href="/akce" className="hover:underline hover:text-foreground transition-colors">
-            Vinařské akce
-          </Link>
-          <Link href="/kontakt" className="hover:underline hover:text-foreground transition-colors">
-            Kontakt
-          </Link>
-          <Link href="/obchodni-podminky" className="hover:underline hover:text-foreground transition-colors">
-            Obchodní podmínky
-          </Link>
-          <CookieSettingsLink />
+    <footer className="mt-10">
+      {/* kresba Pavlova a Pálavy z rubu letáku */}
+      <div
+        aria-hidden
+        className="mx-auto aspect-[2200/696] w-full max-w-5xl bg-muted-foreground/70 [mask:url(/images/pavlov-kresba.webp)_center/contain_no-repeat]"
+      />
+      <div className="border-t border-gold/50">
+        <div className="wrapper mb-16 grid gap-8 text-sm md:grid-cols-3 lg:mb-0">
+          <div>
+            <p className="eyebrow mb-3">Pavlov · Pálava</p>
+            <p className="font-display text-3xl font-medium leading-tight">
+              Kde koupíte
+              <br />
+              <em className="text-plum">naše vína</em>
+            </p>
+          </div>
+          <div className="space-y-4">
+            <div>
+              <p className="eyebrow mb-1">Prodej ze sklepa</p>
+              <p>
+                {CONTACT.street}, {CONTACT.city}
+              </p>
+            </div>
+            <div>
+              <p className="eyebrow mb-1">Kontakt</p>
+              <a href={CONTACT.phoneHref} className="block hover:underline">
+                {CONTACT.phone}
+              </a>
+              <a
+                href={`mailto:${CONTACT.email}`}
+                className="block hover:underline"
+              >
+                {CONTACT.email}
+              </a>
+            </div>
+          </div>
+          <nav className="grid content-start gap-1.5 md:justify-end">
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="hover:text-plum hover:underline"
+              >
+                {link.label}
+              </Link>
+            ))}
+            <div className="text-muted-foreground">
+              <CookieSettingsLink />
+            </div>
+          </nav>
+          <div className="flex flex-col items-center gap-2 border-t border-gold/50 pt-6 md:col-span-3">
+            <Link href="/">
+              <Wordmark className="w-[140px]" />
+            </Link>
+            <p className="text-xs text-muted-foreground">
+              &copy; {currentYear} {APP_NAME}
+            </p>
+          </div>
         </div>
       </div>
     </footer>

@@ -28,13 +28,12 @@ export function HeaderCartDesktop() {
   const { total } = carton
 
   return (
-    <Button asChild variant="ghost">
-      <Link href="/kosik" className="font-normal">
-        <CartIcon /> košík
+    <Button asChild variant="ghost" size="icon" className="relative">
+      <Link href="/kosik" aria-label="Košík">
+        <CartIcon className="!size-5" />
         {total > 0 && (
           <Badge
-            className="flex justify-center items-center h-5 min-w-5 rounded-full px-[5px] font-mono tabular-nums"
-            variant="destructive"
+            className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-plum px-[3px] text-[10px] tabular-nums text-background hover:bg-plum"
           >
             {total}
           </Badge>
@@ -50,25 +49,18 @@ export function HeaderCartMobile() {
   const { total } = carton
 
   return (
-    <Button
-      asChild
-      variant="ghost"
-      className="flex-1 flex flex-col gap-0.5 h-full rounded-none font-normal text-white/80 hover:text-white hover:bg-white/10"
-    >
-      <Link href="/kosik">
+    <Link href="/kosik" className="tab-item">
         <div className="relative">
           <CartIcon className="h-5 w-5" />
           {total > 0 && (
             <Badge
-              className="absolute -top-2 -right-2.5 flex justify-center items-center h-4 min-w-4 rounded-full px-[3px] font-mono tabular-nums text-[10px]"
-              variant="destructive"
+              className="absolute -top-2 -right-2.5 flex justify-center items-center h-4 min-w-4 rounded-full px-[3px] font-mono tabular-nums text-[10px] bg-plum text-background hover:bg-plum"
             >
               {total}
             </Badge>
           )}
         </div>
-        <span className="text-[11px]">košík</span>
-      </Link>
-    </Button>
+        <span>košík</span>
+    </Link>
   )
 }
