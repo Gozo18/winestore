@@ -32,11 +32,13 @@ export const metadata: Metadata = {
 const Homepage = async () => {
   const latestProducts = await getLatestProducts()
   const featuredProducts = await getFeaturedProducts()
+  // Propagovaný produkt bez banneru nemá v karuselu co zobrazit.
+  const banners = featuredProducts.filter((product) => product.banner)
 
   return (
     <>
-      {featuredProducts.length > 0 && (
-        <ProductCarousel data={featuredProducts} />
+      {banners.length > 0 && (
+        <ProductCarousel data={banners} />
       )}
       <h1 className="mt-4 md:mt-10 text-center">
         <span className="font-bold font-cairo text-xl lg:text-2xl">

@@ -25,6 +25,11 @@ import { UploadButton } from "@/lib/uploadthing"
 import { Card, CardContent } from "../ui/card"
 import Image from "next/image"
 import { Checkbox } from "../ui/checkbox"
+import {
+  BANNER_MAX_WIDTH,
+  PRODUCT_IMAGE_MAX_WIDTH,
+  resizeImage,
+} from "@/lib/resize-image"
 
 const ProductForm = ({
   type,
@@ -455,6 +460,13 @@ const ProductForm = ({
                               return "Podporované formáty: PNG, JPG, max. velikost: 4MB"
                             },
                           }}
+                          onBeforeUploadBegin={(files) =>
+                            Promise.all(
+                              files.map((file) =>
+                                resizeImage(file, PRODUCT_IMAGE_MAX_WIDTH),
+                              ),
+                            )
+                          }
                           onClientUploadComplete={(res: { url: string }[]) => {
                             form.setValue("images", [...images, res[0].url])
                           }}
@@ -495,14 +507,23 @@ const ProductForm = ({
                 )}
               />
               {isFeatured && banner && (
-                <Image
-                  src={banner}
-                  unoptimized
-                  alt="banner image"
-                  className="w-full object-cover object-center rounded-sm"
-                  width={1920}
-                  height={680}
-                />
+                <div className="space-y-2">
+                  <Image
+                    src={banner}
+                    unoptimized
+                    alt="banner image"
+                    className="w-full object-cover object-center rounded-sm"
+                    width={1920}
+                    height={680}
+                  />
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    onClick={() => form.setValue("banner", null)}
+                  >
+                    Smazat banner
+                  </Button>
+                </div>
               )}
 
               {isFeatured && !banner && (
@@ -516,6 +537,11 @@ const ProductForm = ({
                       return "Podporované formáty: PNG, JPG, max. velikost: 4MB"
                     },
                   }}
+                  onBeforeUploadBegin={(files) =>
+                    Promise.all(
+                      files.map((file) => resizeImage(file, BANNER_MAX_WIDTH)),
+                    )
+                  }
                   onClientUploadComplete={(res: { url: string }[]) => {
                     form.setValue("banner", res[0].url)
                   }}

@@ -4,14 +4,19 @@ import Link from "next/link"
 import Menu from "@/components/shared/header/menu"
 import MainNav from "./main-nav"
 import Footer from "@/components/footer"
+import { CartonProvider } from "@/components/shared/carton/carton-provider"
+import { getMyCart } from "@/lib/actions/cart.actions"
 
-export default function UserLayout({
+export default async function UserLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  // Menu ukazuje počet lahví v košíku, proto potřebuje CartonProvider.
+  const cart = await getMyCart()
+
   return (
-    <>
+    <CartonProvider initialItems={cart?.items ?? []}>
       <div className="flex flex-col">
         <div className="border-b container mx-auto">
           <div className="flex items-center h-16 px-4">
@@ -35,6 +40,6 @@ export default function UserLayout({
         </div>
       </div>
       <Footer />
-    </>
+    </CartonProvider>
   )
 }

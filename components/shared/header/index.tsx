@@ -9,7 +9,9 @@ const Header = async () => {
   const products = await getAllProductSlugs()
 
   return (
-    <header className="w-full border-b">
+    // Na desktopu je hlavička pořád vidět: ikona košíku je cílem animace
+    // (let lahve, odlet zabaleného kartonu). Mobil má spodní lištu.
+    <header className="w-full border-b lg:sticky lg:top-0 lg:z-40 lg:bg-background/95 lg:backdrop-blur supports-[backdrop-filter]:lg:bg-background/80">
       <div className="wrapper flex-between !px-2.5 sm:!px-5">
         <div className="flex-start">
           <Link href="/" className="flex-start">

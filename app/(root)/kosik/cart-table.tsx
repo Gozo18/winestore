@@ -20,11 +20,14 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { formatCurrency } from "@/lib/utils"
 import { Separator } from "@/components/ui/separator"
+import { useCarton } from "@/components/shared/carton/carton-provider"
+import CartonMeter from "@/components/shared/carton/carton-meter"
 
 const CartTable = ({ cart }: { cart?: Cart }) => {
   const router = useRouter()
   const { toast } = useToast()
   const [isPending, startTransition] = useTransition()
+  const { add, remove } = useCarton()
 
   return (
     <>
@@ -39,6 +42,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
         </div>
       ) : (
         <div className="grid lg:grid-cols-4">
+          <CartonMeter className="mb-6 lg:col-span-4" />
           <div className="overflow-x-auto lg:col-span-3">
             <Table>
               <TableHeader>
@@ -76,6 +80,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                         type="button"
                         onClick={() =>
                           startTransition(async () => {
+                            remove(item.productId)
                             const res = await removeItemFromCart(item.productId)
                             if (!res.success) {
                               toast({
@@ -98,8 +103,10 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                         disabled={isPending}
                         variant="outline"
                         type="button"
-                        onClick={() =>
+                        onClick={(e) => {
+                          const from = e.currentTarget
                           startTransition(async () => {
+                            add(item, from)
                             const res = await addItemToCart(item)
                             if (!res.success) {
                               toast({
@@ -108,7 +115,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                               })
                             }
                           })
-                        }
+                        }}
                         size="sm"
                       >
                         {isPending ? (

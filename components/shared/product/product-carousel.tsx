@@ -60,6 +60,7 @@ const ProductCarousel = ({ data }: { data: Product[] }) => {
                     fill
                     sizes="(max-width: 1240px) 100vw, 1240px"
                     priority={index === 0}
+                    fetchPriority={index === 0 ? "high" : "auto"}
                     className="object-cover"
                     onLoadingComplete={(img) => {
                       img.parentElement?.classList.remove("animate-pulse", "bg-muted")

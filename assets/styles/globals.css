@@ -110,3 +110,317 @@ html.dark .upload-field .text-white {
 .upload-field .text-white {
   color: #000 !important;
 }
+
+/* ------------------------------------------------------------------ */
+/* Karton na 6 lahví – pohled zepředu                                  */
+/* ------------------------------------------------------------------ */
+
+.cf {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 300 / 200;
+  container-type: inline-size;
+  --kraft: #c19a62;
+  --kraft-dark: #a37640;
+}
+/* vnitřní zadní stěna */
+.cf-back {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14%;
+  bottom: 0;
+  border-radius: 6px 6px 0 0;
+  /* světlá výstelka – lahve si nechají svou barvu i při multiply */
+  background: linear-gradient(#dcc293, #f4e6c8 28%, #f8eed8);
+  box-shadow:
+    inset 0 0 0 2px var(--kraft-dark),
+    inset 0 7px 9px rgba(91, 58, 20, 0.3);
+}
+/* sklopená zadní chlopeň */
+.cf-flap-back {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 0;
+  height: 16%;
+  background: linear-gradient(#cfa86e, #b58848);
+  border-radius: 4px 4px 0 0;
+  box-shadow: inset 0 0 0 2px var(--kraft-dark);
+  transform: perspective(300px) rotateX(-28deg);
+  transform-origin: bottom;
+  transition: opacity 0.15s 0.35s;
+}
+.cf-bottles {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  padding: 0 3%;
+}
+.cf-slot {
+  position: relative;
+}
+/* přepážka mezi lahvemi */
+.cf-slot + .cf-slot::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  bottom: 0;
+  height: 46%;
+  width: 2px;
+  background: rgba(163, 118, 64, 0.55);
+}
+.cf-slot img {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  width: 195%;
+  height: auto;
+  max-width: none;
+  transform: translateX(-50%);
+  /* bílé pozadí fotky splyne s kartonem */
+  mix-blend-mode: multiply;
+}
+.cf-slot[data-new="true"] img {
+  animation: cf-drop 0.35s cubic-bezier(0.45, 0, 0.7, 1)
+    var(--carton-delay, 0ms) both;
+}
+.cf-ghost {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  width: 70%;
+  transform: translateX(-50%);
+  color: rgba(120, 82, 36, 0.45);
+}
+/* přední panel */
+.cf-front {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 27%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px 2px 6px 6px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.035) 0 2px,
+      transparent 2px 7px
+    ),
+    linear-gradient(#cba36a, #b58848);
+  box-shadow:
+    inset 0 0 0 2px var(--kraft-dark),
+    0 10px 18px rgba(0, 0, 0, 0.22);
+}
+.cf-label {
+  padding: 3px 12px;
+  border-radius: 3px;
+  background: rgba(255, 250, 238, 0.92);
+  color: #5b3a14;
+  font-size: clamp(7px, 3.3cqw, 10px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.3;
+  transition: opacity 0.2s;
+}
+/* víko ze dvou chlopní – zaklopí se z boků a zakryje lahve */
+.cf-lid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12%;
+  bottom: 27%;
+  display: flex;
+  perspective: 700px;
+  pointer-events: none;
+}
+.cf-lid i {
+  flex: 1;
+  background: linear-gradient(#cfa86e, #bd9157);
+  box-shadow: inset 0 0 0 2px var(--kraft-dark);
+  opacity: 0;
+}
+.cf-lid i:first-child {
+  border-radius: 6px 0 0 0;
+  transform-origin: left;
+}
+.cf-lid i:last-child {
+  border-radius: 0 6px 0 0;
+  transform-origin: right;
+}
+.cf-tape {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  bottom: 0;
+  width: 11%;
+  margin-left: -5.5%;
+  background: rgba(240, 229, 202, 0.96);
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+.cf-stamp {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  padding: 2px 9px;
+  border: 2px solid #7f1d1d;
+  border-radius: 4px;
+  color: #7f1d1d;
+  background: rgba(255, 255, 255, 0.8);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%) rotate(-8deg);
+}
+.cf[data-closed="true"] .cf-flap-back {
+  opacity: 0;
+}
+.cf[data-closed="true"] .cf-lid i {
+  opacity: 1;
+}
+.cf[data-closed="true"] .cf-lid i:first-child {
+  animation: cf-flap-left 0.5s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+.cf[data-closed="true"] .cf-lid i:last-child {
+  animation: cf-flap-right 0.5s 0.08s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+/* nápis ustoupí razítku */
+.cf[data-closed="true"] .cf-label {
+  opacity: 0;
+}
+.cf[data-closed="true"] .cf-tape {
+  transform: none;
+  animation: cf-tape 0.45s 0.6s ease-out both;
+}
+.cf[data-closed="true"] .cf-stamp {
+  opacity: 1;
+  animation: cf-stamp 0.35s 1.05s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.cf[data-exit="true"] {
+  animation: cf-leave 0.6s cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+.cf-enter {
+  animation: cf-enter 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+/* malý zavřený karton ve stohu zabalených */
+.cf-packed {
+  width: 44px;
+  height: 30px;
+  border-radius: 3px;
+  background: linear-gradient(#cba36a, #b58848);
+  box-shadow:
+    inset 0 0 0 2px var(--kraft-dark, #a37640),
+    0 2px 4px rgba(0, 0, 0, 0.25);
+}
+.cf-packed::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  margin-left: -3px;
+  background: rgba(240, 229, 202, 0.96);
+}
+.cf-pop {
+  animation: cf-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.carton-bump {
+  animation: carton-bump 0.4s ease-out both;
+}
+.carton-dock-in {
+  animation: carton-dock-in 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+/* navazuje na let: lahev skončí 40 px nad přihrádkou a zasune se */
+@keyframes cf-drop {
+  from {
+    transform: translateX(-50%) translateY(-40px);
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+@keyframes cf-flap-left {
+  from {
+    transform: rotateY(-92deg);
+  }
+}
+@keyframes cf-flap-right {
+  from {
+    transform: rotateY(92deg);
+  }
+}
+@keyframes cf-tape {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes cf-stamp {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) rotate(-8deg) scale(2.2);
+  }
+}
+@keyframes cf-leave {
+  to {
+    transform: translateX(-85%) scale(0.4);
+    opacity: 0;
+  }
+}
+@keyframes cf-enter {
+  from {
+    transform: translateX(60px) scale(0.9);
+    opacity: 0;
+  }
+}
+@keyframes cf-pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+@keyframes carton-bump {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+}
+@keyframes carton-dock-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf *,
+  .cf,
+  .cf-enter,
+  .cf-pop,
+  .carton-bump,
+  .carton-dock-in {
+    animation: none !important;
+    transition: none !important;
+  }
+}

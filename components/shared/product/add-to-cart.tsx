@@ -2,58 +2,49 @@
 
 import { Cart, CartItem } from "@/types"
 import { Button } from "@/components/ui/button"
-import { useRouter } from "next/navigation"
 import { Plus, Minus, Loader } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
-import { ToastAction } from "@/components/ui/toast"
 import { addItemToCart, removeItemFromCart } from "@/lib/actions/cart.actions"
 import { useTransition } from "react"
+import { useCarton } from "@/components/shared/carton/carton-provider"
 
 const AddToCart = ({ cart, item }: { cart?: Cart; item: CartItem }) => {
-  const router = useRouter()
   const { toast } = useToast()
+  const { add, remove } = useCarton()
 
   const [isPending, startTransition] = useTransition()
 
-  const handleAddToCart = async () => {
+  const handleAddToCart = (e: React.MouseEvent<HTMLElement>) => {
+    const from = e.currentTarget
     startTransition(async () => {
+      // Optimistický stav + let lahve do kartonu (viz CartonProvider).
+      add(item, from)
       const res = await addItemToCart(item)
 
+      // Úspěch se neoznamuje toastem: lahev doletí do kartonu v panelu
+      // (CartonDock), který ukazuje stav i odkaz do košíku.
       if (!res.success) {
         toast({
           variant: "destructive",
           description: res.message,
         })
-        return
       }
-
-      // Handle success add to cart
-      toast({
-        description: res.message,
-        action: (
-          <ToastAction
-            className="bg-primary text-white hover:bg-gray-800"
-            altText="Přejít do košíku"
-            onClick={() => router.push("/kosik")}
-          >
-            Přejít do košíku
-          </ToastAction>
-        ),
-      })
     })
   }
 
   // Handle remove from cart
-  const handleRemoveFromCart = async () => {
+  const handleRemoveFromCart = () => {
     startTransition(async () => {
+      remove(item.productId)
       const res = await removeItemFromCart(item.productId)
 
-      toast({
-        variant: res.success ? "default" : "destructive",
-        description: res.message,
-      })
-
-      return
+      // Odebrání se potvrzuje změnou kartonu; toast jen při chybě.
+      if (!res.success) {
+        toast({
+          variant: "destructive",
+          description: res.message,
+        })
+      }
     })
   }
 
