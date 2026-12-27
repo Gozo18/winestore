@@ -1,4 +1,5 @@
 import { Metadata } from "next"
+import { CONTACT } from "@/lib/constants/contact"
 import { APP_NAME } from "@/lib/constants"
 
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ const ObchodniPodminkyPage = () => {
         </p>
         <p>
           Provozovatelem e-shopu a prodávajícím je společnost {APP_NAME} s.r.o.,
-          se sídlem Podhradní 180, 692 01 Pavlov, IČO: 29273676, DIČ:
+          se sídlem {CONTACT.street}, {CONTACT.city}, IČO: 29273676, DIČ:
           CZ29273676, zapsaná v obchodním rejstříku vedeném Krajským soudem v
           Brně (dále jen „prodávající&quot;).
         </p>
@@ -66,7 +67,6 @@ const ObchodniPodminkyPage = () => {
         </p>
         <p>Kupní cenu lze uhradit následujícími způsoby:</p>
         <ul className="list-disc list-inside space-y-1 pl-2">
-          <li>Online platební kartou přes platební bránu Stripe</li>
           <li>Bankovním převodem</li>
           <li>Dobírkou při převzetí zásilky (příplatek 30 Kč)</li>
         </ul>
@@ -108,8 +108,8 @@ const ObchodniPodminkyPage = () => {
         <p>
           Odstoupení od smlouvy musí být prodávajícímu odesláno ve výše uvedené
           lhůtě, a to e-mailem na adresu{" "}
-          <a href="mailto:info@vinoiris.cz" className="underline text-primary">
-            info@vinoiris.cz
+          <a href={`mailto:${CONTACT.email}`} className="underline text-primary">
+            {CONTACT.email}
           </a>{" "}
           nebo poštou na adresu sídla prodávajícího. Kupující může využít
           vzorový formulář pro odstoupení od smlouvy dostupný v zákaznické
@@ -139,8 +139,8 @@ const ObchodniPodminkyPage = () => {
         </p>
         <p>
           Reklamaci lze uplatnit e-mailem na adresu{" "}
-          <a href="mailto:info@vinoiris.cz" className="underline text-primary">
-            info@vinoiris.cz
+          <a href={`mailto:${CONTACT.email}`} className="underline text-primary">
+            {CONTACT.email}
           </a>{" "}
           nebo písemně na adresu sídla prodávajícího. Reklamace bude vyřízena
           bez zbytečného odkladu, nejpozději do 30 dnů ode dne jejího uplatnění,
@@ -178,8 +178,8 @@ const ObchodniPodminkyPage = () => {
           Kupující má právo na přístup ke svým osobním údajům, jejich opravu,
           výmaz nebo přenositelnost, a dále právo vznést námitku proti
           zpracování. Tato práva lze uplatnit e-mailem na adresu{" "}
-          <a href="mailto:info@vinoiris.cz" className="underline text-primary">
-            info@vinoiris.cz
+          <a href={`mailto:${CONTACT.email}`} className="underline text-primary">
+            {CONTACT.email}
           </a>
           .
         </p>

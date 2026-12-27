@@ -11,6 +11,7 @@ import {
   Text,
 } from "@react-email/components"
 import dotenv from "dotenv"
+import { CONTACT } from "../lib/constants/contact"
 dotenv.config()
 
 WelcomeEmail.PreviewProps = {
@@ -80,7 +81,7 @@ export default function WelcomeEmail({ name }: WelcomeEmailProps) {
             <Section className="px-8 py-6 text-center">
               <Text className="text-xs text-gray-400 m-0">
                 Pokud jste se neregistrovali Vy, prosím kontaktujte nás na
-                info@vinoiris.cz.
+                {CONTACT.email}.
               </Text>
               <Text className="text-xs text-gray-400 m-0 mt-1">
                 © {new Date().getFullYear()} Víno Iris. Všechna práva vyhrazena.

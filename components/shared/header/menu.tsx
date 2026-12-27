@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { auth } from "@/auth"
 import Link from "next/link"
-import { House, UserIcon, CircleUser, Grape } from "lucide-react"
+import { House, UserIcon, CircleUser, Grape, Info } from "lucide-react"
 import {
   Sheet,
   SheetContent,
@@ -29,6 +29,11 @@ const Menu = async () => {
             </Link>
           </Button>
         </div>
+        <Button asChild variant="ghost">
+          <Link href="/o-nas" className="font-normal">
+            <Info /> o vinařství
+          </Link>
+        </Button>
         <HeaderCartDesktop />
         <UserButton />
       </nav>

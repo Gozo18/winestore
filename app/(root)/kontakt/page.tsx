@@ -1,5 +1,6 @@
 import { Metadata } from "next"
 import { MapPin, Phone, Mail, Clock } from "lucide-react"
+import { CONTACT } from "@/lib/constants/contact"
 
 export const metadata: Metadata = {
   title: "Kontakt",
@@ -24,11 +25,11 @@ const KontaktPage = () => {
             <div>
               <h2 className="font-semibold mb-1">Adresa</h2>
               <p className="text-muted-foreground">
-                Podhradní 180
+                {CONTACT.street}
                 <br />
-                692 01 Pavlov
+                {CONTACT.city}
                 <br />
-                Česká republika
+                {CONTACT.country}
               </p>
             </div>
           </div>
@@ -40,10 +41,10 @@ const KontaktPage = () => {
             <div>
               <h2 className="font-semibold mb-1">Telefon</h2>
               <a
-                href="tel:+420602528545"
+                href={CONTACT.phoneHref}
                 className="text-muted-foreground hover:text-foreground transition-colors"
               >
-                +420 602 528 545
+                {CONTACT.phone}
               </a>
             </div>
           </div>
@@ -55,10 +56,10 @@ const KontaktPage = () => {
             <div>
               <h2 className="font-semibold mb-1">E-mail</h2>
               <a
-                href="mailto:info@vinoiris.cz"
+                href={`mailto:${CONTACT.email}`}
                 className="text-muted-foreground hover:text-foreground transition-colors"
               >
-                info@vinoiris.cz
+                {CONTACT.email}
               </a>
             </div>
           </div>
@@ -70,8 +71,9 @@ const KontaktPage = () => {
             <div>
               <h2 className="font-semibold mb-1">Otevírací doba</h2>
               <div className="text-muted-foreground space-y-0.5">
-                <p>Pondělí – Pátek: 9:00 – 17:00</p>
-                <p>Sobota - Neděle: 10:00 – 17:00</p>
+                {CONTACT.openingHours.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
               </div>
             </div>
           </div>
@@ -79,14 +81,14 @@ const KontaktPage = () => {
 
         <div className="overflow-hidden rounded-lg border shadow-sm min-h-[400px]">
           <iframe
-            src="https://www.google.com/maps?q=V%C3%ADno+Iris,+Podhradn%C3%AD+180,+692+01+Pavlov&output=embed"
+            src={`https://www.google.com/maps?q=${encodeURIComponent(`Víno Iris, ${CONTACT.street}, ${CONTACT.city}`)}&output=embed`}
             width="100%"
             height="100%"
             style={{ border: 0, minHeight: "400px" }}
             allowFullScreen
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            title="Mapa – Vinařství Víno Iris, Podhradní 180, Pavlov"
+            title={`Mapa – Vinařství Víno Iris, ${CONTACT.street}, ${CONTACT.city}`}
           />
         </div>
       </div>

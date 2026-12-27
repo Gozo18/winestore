@@ -21,6 +21,7 @@ const Header = async () => {
               width={30}
               height={30}
               priority={true}
+              className="shrink-0"
             />
             <span className="hidden lg:block font-bold font-cairo text-xl ml-3">
               {APP_NAME}

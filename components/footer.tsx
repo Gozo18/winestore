@@ -23,6 +23,15 @@ const Footer = () => {
           &copy; {currentYear}
         </div>
         <div className="text-sm text-muted-foreground flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          <Link href="/o-nas" className="hover:underline hover:text-foreground transition-colors">
+            O vinařství
+          </Link>
+          <Link href="/caste-dotazy" className="hover:underline hover:text-foreground transition-colors">
+            Časté dotazy
+          </Link>
+          <Link href="/akce" className="hover:underline hover:text-foreground transition-colors">
+            Vinařské akce
+          </Link>
           <Link href="/kontakt" className="hover:underline hover:text-foreground transition-colors">
             Kontakt
           </Link>

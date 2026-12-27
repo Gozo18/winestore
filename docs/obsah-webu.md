@@ -6,11 +6,11 @@ Tento soubor slouží jako pracovní seznam. U každé části je napsáno, **co
 
 | # | Část | URL | Stav |
 |---|------|-----|------|
-| 1 | O vinařství | `/o-nas` | ⬜ |
+| 1 | O vinařství | `/o-nas` | ✅ |
 | 2 | Popisy vín | `/produkt/...` | ⬜ |
-| 3 | Časté dotazy (FAQ) | `/caste-dotazy` | ⬜ |
-| 4 | Vinařské akce v Pavlově | `/akce` | ⬜ |
-| 5 | Úvod a důvěra na homepage | `/` | ⬜ |
+| 3 | Časté dotazy (FAQ) | `/caste-dotazy` | 🟨 |
+| 4 | Vinařské akce v Pavlově | `/akce` | ✅ |
+| 5 | Úvod a důvěra na homepage | `/` | 🟨 |
 | 6 | Texty kategorií | `/vina/bila`, `/vina/cervena`, `/vina/ruzova` | ⬜ |
 | 7 | Stránky podle odrůd | `/odrudy/...` | ⬜ |
 | 8 | Úvod stránky Naše vína | `/hledat` | ⬜ |
@@ -45,11 +45,33 @@ Tento soubor slouží jako pracovní seznam. U každé části je napsáno, **co
 - [ ] Návrh titulku a popisu stránky.
 
 **Titulek (návrh k úpravě):** `O vinařství Iris | Rodinné vinařství z Pavlova`
-**Popis (návrh k úpravě):** `Rodinné vinařství Iris z Pavlova na Pálavě. Příběh rodiny, naše vinice a způsob výroby moravských vín.`
+**Popis (návrh k úpravě):** `Víno Iris je malé vinařství z Pavlova na Pálavě se dvěma hektary vinic. Založil ho Zdeněk Šilinek.`
 
 ### Hotový text
 
-> *(sem vložit)*
+*Stav: vloženo na stránku `/o-nas`.*
+
+# Malé vinařství pod Pálavou
+
+Víno Iris je malé vinařství z Pavlova, které založil Zdeněk Šilinek. Obhospodařujeme dva hektary vinic v kraji, kde víno patří k životu stejně jako výhled na Pálavské vrchy.
+
+## Dva hektary, na kterých záleží
+
+Nejsme velký výrobce a ani se jím nesnažíme být. Dva hektary jsou rozloha, ke které má člověk blízko. Za každou lahví tak stojí konkrétní místo a konkrétní lidé, ne anonymní výrobní linka.
+
+## Pavlov, kde se vínu daří
+
+Pavlov leží na úpatí Pavlovských vrchů, nad hladinou novomlýnských nádrží a pod zříceninou Dívčích hradů. Vápencové svahy a teplé slunečné počasí dělají z Pálavy jeden z nejznámějších vinařských koutů Moravy.
+
+## Co u nás ochutnáte
+
+V nabídce najdete bílá, červená i růžová vína, mezi nimi Ryzlink vlašský, Veltlínské zelené, Müller Thurgau, Rulandské šedé, Muscaris a samozřejmě Pálavu, odrůdu, která nese jméno našeho kraje.
+
+## Ochutnejte kus Pálavy
+
+Ať vybíráte lahev k nedělnímu obědu, na večer s přáteli nebo jako dárek, pošleme vám kousek Pavlova až domů.
+
+**[Prohlédnout naše vína](/hledat)**
 
 ---
 
@@ -116,6 +138,8 @@ Doplnit podle aktuální nabídky v administraci.
 
 ### Hotové odpovědi
 
+*Základní odpovědi jsou na stránce `app/(root)/caste-dotazy/page.tsx`. Chybí: doprava zdarma, země doručení, dárková balení, faktura na firmu, skladování vína.*
+
 > *(formát: **Otázka** – odpověď)*
 
 ---
@@ -132,6 +156,8 @@ Doplnit podle aktuální nabídky v administraci.
 - [ ] Akce partnerů a obce, na které se hodí odkázat.
 - [ ] Praktické informace: jak se do Pavlova dostat, ubytování, kde zaparkovat.
 - [ ] Jak často se bude seznam aktualizovat a kdo za to odpovídá.
+
+*Stránka je připravená. Akce se doplňují do `lib/constants/events.ts`.*
 
 **Údaje, které se budou doplňovat u každé akce:**
 

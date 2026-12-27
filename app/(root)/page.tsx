@@ -1,3 +1,4 @@
+import Link from "next/link"
 import ProductList from "@/components/shared/product/product-list"
 import {
   getLatestProducts,
@@ -9,6 +10,7 @@ import HomepageLinks from "@/components/shared/homepage-links"
 import { APP_NAME } from "@/lib/constants"
 import IconBoxes from "@/components/icon-boxes"
 import DealCountdown from "@/components/deal-countdown"
+import EventsSection from "@/components/shared/events-section"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
@@ -46,6 +48,14 @@ const Homepage = async () => {
         </span>{" "}
         - rodinné vinařství z Pavlova
       </h1>
+      <p className="mt-3 mx-auto max-w-3xl text-center text-muted-foreground">
+        Víno Iris je malé vinařství z Pavlova, které založil Zdeněk Šilinek.
+        Obhospodařujeme dva hektary vinic v kraji, kde víno patří k životu
+        stejně jako výhled na Pálavské vrchy.{" "}
+        <Link href="/o-nas" className="underline text-foreground">
+          Více o vinařství
+        </Link>
+      </p>
       <HomepageLinks />
       <ProductList
         data={latestProducts}
@@ -55,6 +65,7 @@ const Homepage = async () => {
       <ViewAllProductsButton />
       <IconBoxes />
       <DealCountdown />
+      <EventsSection title="Akce, které si nenecháte ujít" showAllLink />
     </>
   )
 }

@@ -11,6 +11,7 @@ import {
   Text,
 } from "@react-email/components"
 import dotenv from "dotenv"
+import { CONTACT } from "../lib/constants/contact"
 dotenv.config()
 
 PasswordResetEmail.PreviewProps = {
@@ -92,7 +93,7 @@ export default function PasswordResetEmail({
             {/* Footer */}
             <Section className="px-8 py-6 text-center">
               <Text className="text-xs text-gray-400 m-0">
-                V případě dotazů nás neváhejte kontaktovat na info@vinoiris.cz.
+                V případě dotazů nás neváhejte kontaktovat na {CONTACT.email}.
               </Text>
               <Text className="text-xs text-gray-400 m-0 mt-1">
                 © {new Date().getFullYear()} Víno Iris. Všechna práva vyhrazena.

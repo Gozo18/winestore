@@ -71,8 +71,8 @@ const ProductCarousel = ({ data }: { data: Product[] }) => {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="hidden xl:flex" />
-        <CarouselNext className="hidden xl:flex" />
+        <CarouselPrevious className="hidden xl:flex left-3 min-[1400px]:-left-12" />
+        <CarouselNext className="hidden xl:flex right-3 min-[1400px]:-right-12" />
       </Carousel>
       {/* Dots */}
       {count > 0 && (
