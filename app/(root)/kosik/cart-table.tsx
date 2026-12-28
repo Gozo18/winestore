@@ -19,6 +19,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { formatCurrency } from "@/lib/utils"
+import { FREE_SHIPPING_FROM } from "@/lib/constants"
 import { Separator } from "@/components/ui/separator"
 import { useCarton } from "@/components/shared/carton/carton-provider"
 import CartonMeter from "@/components/shared/carton/carton-meter"
@@ -126,7 +127,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                       </Button>
                     </TableCell>
                     <TableCell className="text-right text-xs md:text-base p-1 md:p-4">
-                      {item.price} Kč
+                      {formatCurrency(item.price)}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -148,7 +149,8 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                 <span>{formatCurrency(cart.taxPrice)}</span>
               </p>
               <p className="text-muted-foreground text-xs">
-                Cenu dopravy si zvolíte v dalším kroku.
+                Dopravu si vyberete v dalším kroku. Od{" "}
+                {formatCurrency(FREE_SHIPPING_FROM)} je zdarma.
               </p>
               <Separator />
               <p className="flex justify-between font-semibold">

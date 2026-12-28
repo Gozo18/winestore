@@ -1,4 +1,4 @@
-import NextAuth from "next-auth"
+import NextAuth, { type NextAuthConfig } from "next-auth"
 import { authConfig } from "./auth.config"
 import { PrismaAdapter } from "@auth/prisma-adapter"
 import { prisma } from "@/db/prisma"
@@ -15,7 +15,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     strategy: "jwt" as const,
     maxAge: 30 * 24 * 60 * 60, // 30 days
   },
-  adapter: PrismaAdapter(prisma) as any,
+  adapter: PrismaAdapter(prisma) as NextAuthConfig["adapter"],
   providers: [
     CredentialsProvider({
       credentials: {
@@ -97,8 +97,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
             if (sessionCart) {
               // Delete current user cart
+              // (kromě toho z cookie – host po registraci ho už může vlastnit)
               await prisma.cart.deleteMany({
-                where: { userId: user.id },
+                where: { userId: user.id, id: { not: sessionCart.id } },
               })
 
               // Assign new cart

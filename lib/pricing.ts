@@ -4,7 +4,11 @@
 // musí být JEDINÉ místo, kde se kombinuje doprava + dobírka + položky.
 
 import { CartItem } from "@/types"
-import { COD_SURCHARGE, DELIVERY_PRICES } from "./constants"
+import {
+  COD_SURCHARGE,
+  DELIVERY_PRICES,
+  FREE_SHIPPING_FROM,
+} from "./constants"
 import { round2 } from "./utils"
 
 export const PICKUP_METHOD = "Osobně na prodejně"
@@ -48,9 +52,10 @@ export function calcOrderTotals({
   const isPickup = deliveryMethod === PICKUP_METHOD
   const isCOD = paymentMethod === COD_METHOD
   const codFee = isCOD && !isPickup ? COD_SURCHARGE : 0
-  const deliveryFee = deliveryMethod
-    ? (DELIVERY_PRICES[deliveryMethod] ?? 0)
-    : 0
+  const deliveryFee =
+    deliveryMethod && Number(itemsPrice) < FREE_SHIPPING_FROM
+      ? (DELIVERY_PRICES[deliveryMethod] ?? 0)
+      : 0
 
   const shippingPrice = (deliveryFee + codFee).toFixed(2)
   const totalPrice = (Number(itemsPrice) + deliveryFee + codFee).toFixed(2)

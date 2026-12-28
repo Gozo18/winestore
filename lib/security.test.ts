@@ -1,13 +1,13 @@
 import { addItemToCart } from "./actions/cart.actions"
 import { deleteOrder, updateOrderToPaidCOD } from "./actions/order.actions"
-import { createGuestUser, deleteUser, updateUser } from "./actions/user.actions"
+import { createGuestUser, deleteUser, signUpUser, updateUser } from "./actions/user.actions"
 import { deleteProduct } from "./actions/product.actions"
 import { repriceCartItems } from "./cart-items"
 import { prisma } from "@/db/prisma"
 import { auth } from "@/auth"
 
 jest.mock("@/auth", () => ({ auth: jest.fn(), signIn: jest.fn(), signOut: jest.fn() }))
-jest.mock("@/email", () => ({}))
+jest.mock("@/email", () => ({ sendWelcomeEmail: jest.fn() }))
 jest.mock("query-string", () => ({}))
 jest.mock("bcrypt-ts-edge", () => ({ hashSync: jest.fn(), compare: jest.fn() }))
 jest.mock("@/db/prisma", () => {
@@ -119,5 +119,42 @@ describe("účet hosta", () => {
     db.user.findFirst.mockResolvedValue({ ...old, password: "hash" })
     const res = await createGuestUser({ email: "a@b.cz", name: "Kdo" })
     expect(res.success).toBe(false)
+  })
+})
+
+describe("registrace po nákupu bez účtu", () => {
+  const guest = { id: "old", email: "a@b.cz", role: "guest", password: null }
+  const form = () => {
+    const f = new FormData()
+    f.set("name", "Jana")
+    f.set("email", "a@b.cz")
+    f.set("password", "tajneheslo")
+    f.set("confirmPassword", "tajneheslo")
+    return f
+  }
+
+  beforeEach(() => db.user.findFirst.mockResolvedValue(guest))
+
+  it("cizí prohlížeč si účet hosta nepřivlastní", async () => {
+    const res = await signUpUser(null, form())
+    expect(res.success).toBe(false)
+    expect(db.user.update).not.toHaveBeenCalled()
+    expect(db.user.create).not.toHaveBeenCalled()
+  })
+
+  it("stejný prohlížeč povýší hosta na účet", async () => {
+    jar.set("guestUserId", "old")
+    const res = await signUpUser(null, form())
+    expect(res.success).toBe(true)
+    expect(db.user.update.mock.calls[0][0].data).toMatchObject({ role: "user" })
+  })
+})
+
+describe("mazání uživatele", () => {
+  it("uživatele s objednávkami nesmaže", async () => {
+    session.mockResolvedValue({ user: { id: "a", role: "admin" } })
+    db.order.count.mockResolvedValue(1)
+    expect((await deleteUser("u1")).success).toBe(false)
+    expect(db.user.delete).not.toHaveBeenCalled()
   })
 })

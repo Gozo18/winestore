@@ -80,13 +80,39 @@ export async function signUpUser(prevState: unknown, formData: FormData) {
 
     user.password = hashSync(user.password, 10)
 
-    await prisma.user.create({
-      data: {
-        name: user.name,
-        email: user.email,
-        password: user.password,
+    // Kdo už nakoupil jako host, má záznam se stejným e-mailem.
+    const guest = await prisma.user.findFirst({
+      where: {
+        email: user.email.trim().toLowerCase(),
+        role: "guest",
+        password: null,
       },
     })
+
+    if (guest) {
+      // Bez cookie hosta by znalost e-mailu stačila k přístupu k jeho
+      // objednávkám, proto se vlastnictví ověřuje e-mailem přes obnovu hesla.
+      if ((await cookies()).get(GUEST_USER_COOKIE)?.value !== guest.id) {
+        return {
+          success: false,
+          message:
+            "Na tento e-mail už máte objednávku. Heslo k účtu si nastavíte přes „Zapomenuté heslo“ na přihlašovací stránce.",
+        }
+      }
+      user.email = guest.email
+      await prisma.user.update({
+        where: { id: guest.id },
+        data: { name: user.name, password: user.password, role: "user" },
+      })
+    } else {
+      await prisma.user.create({
+        data: {
+          name: user.name,
+          email: user.email,
+          password: user.password,
+        },
+      })
+    }
 
     try {
       await sendWelcomeEmail({ name: user.name, email: user.email })
@@ -210,7 +236,11 @@ export async function resetPassword(prevState: unknown, formData: FormData) {
 
     await prisma.user.update({
       where: { id: user.id },
-      data: { password: hashSync(password, 10) },
+      // Host si nastavením hesla zakládá plnohodnotný účet.
+      data: {
+        password: hashSync(password, 10),
+        ...(user.role === "guest" && { role: "user" }),
+      },
     })
 
     await prisma.verificationToken.deleteMany({
@@ -467,6 +497,15 @@ export async function getAllUsers({
 export async function deleteUser(id: string) {
   try {
     await assertAdmin()
+
+    // Smazáním uživatele by databáze smazala i jeho objednávky (účetní doklady).
+    const orders = await prisma.order.count({ where: { userId: id } })
+    if (orders > 0) {
+      return {
+        success: false,
+        message: "Uživatel má objednávky, proto ho nelze smazat.",
+      }
+    }
 
     await prisma.user.delete({ where: { id } })
 

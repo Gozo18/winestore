@@ -1,7 +1,12 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { CARTON_SIZE } from "@/lib/carton"
-import { COD_SURCHARGE, DELIVERY_PRICES } from "@/lib/constants"
+import {
+  COD_SURCHARGE,
+  DELIVERY_PRICES,
+  FREE_SHIPPING_FROM,
+} from "@/lib/constants"
+import { formatCurrency } from "@/lib/utils"
 import { CONTACT } from "@/lib/constants/contact"
 
 const title = "Časté dotazy"
@@ -30,7 +35,7 @@ const groups = [
     items: [
       {
         q: "Jak můžu víno dostat a kolik to stojí?",
-        a: `Máte dvě možnosti: osobní odběr ve vinařství zdarma, nebo kurýrní rozvoz (Messenger) za ${DELIVERY_PRICES.Messenger} Kč. Po odeslání objednávky se vám ozveme a dopravu domluvíme individuálně.`,
+        a: `Máte dvě možnosti: osobní odběr ve vinařství zdarma, nebo kurýrní rozvoz (Messenger) za ${DELIVERY_PRICES.Messenger} Kč, od ${formatCurrency(FREE_SHIPPING_FROM)} zdarma. Po odeslání objednávky se vám ozveme a domluvíme termín doručení.`,
       },
       {
         q: "Kdy objednávku odešlete?",

@@ -51,19 +51,26 @@ export function round2(value: number | string) {
 }
 
 // Currency format
-const CURRENCY_FORMATTER = new Intl.NumberFormat("cs-CZ", {
-  currency: "CZK",
-  style: "currency",
-  minimumFractionDigits: 2,
-})
+// Celé koruny bez haléřů (255 Kč), jinak vždy dvě desetinná místa.
+const czk = (digits: number) =>
+  new Intl.NumberFormat("cs-CZ", {
+    currency: "CZK",
+    style: "currency",
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  })
+const WHOLE_FORMATTER = czk(0)
+const CENTS_FORMATTER = czk(2)
+const formatCzk = (value: number) =>
+  (Number.isInteger(value) ? WHOLE_FORMATTER : CENTS_FORMATTER).format(value)
 
 // Format currency using the formatter above
 export function formatCurrency(amount: number | string | null) {
-  if (amount === null) return "0,00 Kč"
+  if (amount === null) return formatCzk(0)
   if (typeof amount === "number") {
-    return CURRENCY_FORMATTER.format(amount)
+    return formatCzk(amount)
   } else if (typeof amount === "string") {
-    return CURRENCY_FORMATTER.format(Number(amount))
+    return formatCzk(Number(amount))
   } else {
     return "NaN"
   }

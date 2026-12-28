@@ -16,6 +16,7 @@ const STORAGE_KEY = "age_verified"
 
 export default function AgeVerificationModal() {
   const [open, setOpen] = useState(false)
+  const [denied, setDenied] = useState(false)
 
   useEffect(() => {
     const verified = localStorage.getItem(STORAGE_KEY)
@@ -28,7 +29,7 @@ export default function AgeVerificationModal() {
   }
 
   const handleDeny = () => {
-    history.back()
+    setDenied(true)
   }
 
   return (
@@ -63,6 +64,12 @@ export default function AgeVerificationModal() {
             Je vám 18 let nebo více?
           </p>
         </div>
+
+        {denied && (
+          <p role="alert" className="text-sm text-destructive">
+            Je nám líto, obsah webu je určený jen osobám starším 18 let.
+          </p>
+        )}
 
         <DialogFooter className="flex-col gap-3 sm:flex-col">
           <Button

@@ -141,10 +141,10 @@ const CookieConsent = () => {
           aria-label="Souhlas s použitím cookies"
           className="fixed inset-x-0 bottom-0 z-50 border-t bg-background shadow-lg"
         >
-          <div className="max-w-6xl mx-auto p-4 md:p-5 flex flex-col gap-3 md:flex-row md:items-center md:gap-6">
+          <div className="max-w-6xl mx-auto p-3 md:p-5 flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
             <div className="flex items-start gap-3 flex-1">
               <Cookie className="h-5 w-5 mt-0.5 shrink-0 text-primary" />
-              <div className="text-sm">
+              <div className="text-xs md:text-sm">
                 <p className="font-semibold mb-1">Používáme cookies</p>
                 <p className="text-muted-foreground">
                   Tento web používá cookies k zajištění základní funkčnosti a –
@@ -160,12 +160,12 @@ const CookieConsent = () => {
                 </p>
               </div>
             </div>
-            <div className="flex flex-col sm:flex-row gap-2 sm:items-center shrink-0">
+            <div className="flex flex-wrap gap-2 justify-end items-center shrink-0">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={openSettings}
-                className="sm:order-1"
+                
               >
                 Nastavení
               </Button>
@@ -173,14 +173,14 @@ const CookieConsent = () => {
                 variant="outline"
                 size="sm"
                 onClick={handleRejectAll}
-                className="sm:order-2"
+                className="flex-1 sm:flex-none"
               >
                 Odmítnout vše
               </Button>
               <Button
                 size="sm"
                 onClick={handleAcceptAll}
-                className="sm:order-3"
+                className="flex-1 sm:flex-none"
               >
                 Přijmout vše
               </Button>

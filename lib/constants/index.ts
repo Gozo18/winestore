@@ -34,9 +34,21 @@ export const guestShippingAddressDefaultValues = {
   email: "",
 }
 
-export const PAYMENT_METHODS = process.env.PAYMENT_METHODS
-  ? process.env.PAYMENT_METHODS.split(", ")
-  : ["Převod", "Stripe", "Hotovost"]
+// Platbu kartou zapíná NEXT_PUBLIC_CARD_PAYMENT_ENABLED=true (po otestování).
+const CARD_PAYMENT_ENABLED =
+  process.env.NEXT_PUBLIC_CARD_PAYMENT_ENABLED === "true"
+
+export const PAYMENT_METHODS = (
+  process.env.PAYMENT_METHODS
+    ? process.env.PAYMENT_METHODS.split(", ")
+    : ["Převod", "Stripe", "Hotovost"]
+).filter((method) => method !== "Stripe" || CARD_PAYMENT_ENABLED)
+
+export const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  Stripe: "Platba kartou",
+  Převod: "Platba převodem",
+  Hotovost: "Dobírka",
+}
 export const DEFAULT_PAYMENT_METHOD =
   process.env.DEFAULT_PAYMENT_METHOD || "Převod"
 
@@ -46,6 +58,9 @@ export const DELIVERY_PRICES: Record<string, number> = {
   "Osobně na prodejně": 0,
   Messenger: 200,
 }
+
+// Od této ceny zboží (včetně) je doprava zdarma. Dobírka se účtuje i tak.
+export const FREE_SHIPPING_FROM = 3000
 
 // Příplatek za dobírku (Hotovost) — neaplikuje se při osobním odběru.
 // Musí být jediný zdroj pravdy, aby cena v UI a serverové validaci nedriftovala.

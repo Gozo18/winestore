@@ -5,7 +5,7 @@ import { Metadata } from "next"
 import { redirect } from "next/navigation"
 import CheckoutSteps from "@/components/shared/checkout-steps"
 import { Card, CardContent } from "@/components/ui/card"
-import { COD_SURCHARGE } from "@/lib/constants"
+import { COD_SURCHARGE, PAYMENT_METHOD_LABELS } from "@/lib/constants"
 import { calcOrderTotals } from "@/lib/pricing"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -63,6 +63,8 @@ const PlaceOrderPage = async () => {
                 {userAddress.streetAddress}, {userAddress.city}{" "}
                 {userAddress.postalCode}, {userAddress.country}{" "}
               </p>
+              <p>E-mail: {user.email}</p>
+              <p>Telefon: {userAddress.phone}</p>
               <div className="mt-3">
                 <Link href="/dodaci-adresa">
                   <Button variant="outline">Upravit</Button>
@@ -86,7 +88,9 @@ const PlaceOrderPage = async () => {
           <Card>
             <CardContent className="p-4 gap-4">
               <h2 className="text-xl pb-4">Platba</h2>
-              <p>{user.paymentMethod}</p>
+              <p>
+                {PAYMENT_METHOD_LABELS[user.paymentMethod] ?? user.paymentMethod}
+              </p>
               <div className="mt-3">
                 <Link href="/platebni-metody">
                   <Button variant="outline">Upravit</Button>
@@ -128,7 +132,7 @@ const PlaceOrderPage = async () => {
                         <span className="px-2">{item.qty}</span>
                       </TableCell>
                       <TableCell className="text-right">
-                        {item.price} Kč
+                        {formatCurrency(item.price)}
                       </TableCell>
                     </TableRow>
                   ))}

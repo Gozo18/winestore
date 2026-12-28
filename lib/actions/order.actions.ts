@@ -9,11 +9,12 @@ import { insertOrderSchema } from "../validators"
 import { prisma } from "@/db/prisma"
 import { CartItem, PaymentResult, ShippingAddress } from "@/types"
 import { revalidatePath, revalidateTag } from "next/cache"
-import { PAGE_SIZE } from "../constants"
+import { PAGE_SIZE, PAYMENT_METHODS } from "../constants"
 import { calcCartPrices, calcOrderTotals } from "../pricing"
 import { repriceCartItems } from "../cart-items"
 import { assertAdmin } from "../auth-guard"
 import { updateOrderToPaid } from "../orders"
+import { findShortage, RESERVATION_DAYS } from "../stock"
 import { Prisma } from "@prisma/client"
 import { sendOrderReceived, sendPurchaseReceipt } from "@/email"
 import { getCurrentUserId } from "../current-user"
@@ -71,7 +72,7 @@ export async function createOrder() {
       }
     }
 
-    if (!user.paymentMethod) {
+    if (!user.paymentMethod || !PAYMENT_METHODS.includes(user.paymentMethod)) {
       return {
         success: false,
         message: "Není vybraná platební metoda.",
@@ -108,7 +109,32 @@ export async function createOrder() {
     const accessToken = crypto.randomBytes(24).toString("hex")
 
     // Create a transaction to create order and order items in database
+    // Serializable: dvě souběžné objednávky nesmí obě dostat poslední láhve.
     const insertedOrderId = await prisma.$transaction(async (tx) => {
+      const ids = items.map((item) => item.productId)
+      const stock = await tx.product.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, stock: true },
+      })
+      const reserved = await tx.orderItem.findMany({
+        where: {
+          productId: { in: ids },
+          order: {
+            isPaid: false,
+            createdAt: {
+              gte: new Date(Date.now() - RESERVATION_DAYS * 24 * 60 * 60 * 1000),
+            },
+          },
+        },
+        select: { productId: true, qty: true },
+      })
+      const shortage = findShortage(items, stock, reserved)
+      if (shortage) {
+        throw new Error(
+          `${shortage.name}: dostupných je už jen ${shortage.available} ks. Upravte prosím košík.`,
+        )
+      }
+
       // Create order
       const insertedOrder = await tx.order.create({
         data: {
@@ -140,7 +166,7 @@ export async function createOrder() {
       })
 
       return insertedOrder.id
-    })
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 
     if (!insertedOrderId) throw new Error("Objednávku se nepodařilo vytvořit.")
 
@@ -376,13 +402,17 @@ export async function deliverOrder(orderId: string) {
     })
 
     if (updatedOrder) {
-      sendPurchaseReceipt({
-        order: {
-          ...updatedOrder,
-          shippingAddress: updatedOrder.shippingAddress as ShippingAddress,
-          paymentResult: updatedOrder.paymentResult as PaymentResult,
-        },
-      })
+      try {
+        await sendPurchaseReceipt({
+          order: {
+            ...updatedOrder,
+            shippingAddress: updatedOrder.shippingAddress as ShippingAddress,
+            paymentResult: updatedOrder.paymentResult as PaymentResult,
+          },
+        })
+      } catch (emailError) {
+        console.error("[email] Chyba při odesílání e-mailu:", emailError)
+      }
     }
 
     revalidatePath(`/moje-objednavky/${orderId}`)

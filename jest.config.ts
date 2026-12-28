@@ -105,6 +105,8 @@ const config: Config = {
 
   // A preset that is used as a base for Jest's configuration
   preset: "ts-jest",
+  testPathIgnorePatterns: ["/node_modules/", "<rootDir>/.claude/"],
+  modulePathIgnorePatterns: ["<rootDir>/.claude/", "<rootDir>/.next/"],
   moduleNameMapper: { "^@/(.*)$": "<rootDir>/$1" },
 
   // Run tests from one or more projects

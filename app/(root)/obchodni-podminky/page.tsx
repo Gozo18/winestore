@@ -190,17 +190,7 @@ const ObchodniPodminkyPage = () => {
         <p>
           K mimosoudnímu řešení spotřebitelských sporů je příslušná Česká
           obchodní inspekce (ČOI), se sídlem Štěpánská 15, 120 00 Praha 2,
-          www.coi.cz. Kupující může rovněž využít platformu pro řešení sporů
-          online dostupnou na adrese{" "}
-          <a
-            href="https://ec.europa.eu/consumers/odr"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline text-primary"
-          >
-            ec.europa.eu/consumers/odr
-          </a>
-          .
+          www.coi.cz.
         </p>
       </section>
 

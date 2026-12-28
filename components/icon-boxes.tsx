@@ -1,11 +1,13 @@
 import { CreditCard, Phone, Truck, Wine } from "lucide-react"
 import { Card, CardContent } from "./ui/card"
+import { FREE_SHIPPING_FROM } from "@/lib/constants"
+import { formatCurrency } from "@/lib/utils"
 
 const boxes = [
   {
     icon: Truck,
     title: "Doprava zdarma",
-    description: "Doprava zdarma pro objednávky nad 2500,- Kč",
+    description: `Doprava zdarma pro objednávky od ${formatCurrency(FREE_SHIPPING_FROM)}`,
   },
   {
     icon: Wine,

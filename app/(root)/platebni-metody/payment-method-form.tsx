@@ -12,7 +12,6 @@ import {
   PAYMENT_METHODS,
   DELIVERY_METHODS,
   DEFAULT_DELIVERY_METHOD,
-  DELIVERY_PRICES,
 } from "@/lib/constants"
 import {
   Form,
@@ -35,6 +34,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { updateUserCheckoutMethods } from "@/lib/actions/user.actions"
 import { Card } from "@/components/ui/card"
 import { cn, formatCurrency } from "@/lib/utils"
+import { calcOrderTotals } from "@/lib/pricing"
 import ShippingNotice from "@/components/shared/shipping-notice"
 
 const PAYMENT_METHOD_META: Record<
@@ -78,9 +78,11 @@ const DELIVERY_METHOD_META: Record<
 }
 
 const PaymentMethodForm = ({
+  itemsPrice,
   preferredPaymentMethod,
   preferredDeliveryMethod,
 }: {
+  itemsPrice: number
   preferredPaymentMethod: string | null
   preferredDeliveryMethod: string | null
 }) => {
@@ -91,7 +93,8 @@ const PaymentMethodForm = ({
     resolver: zodResolver(checkoutMethodsSchema),
     defaultValues: {
       paymentMethod:
-        preferredPaymentMethod && preferredPaymentMethod !== "Stripe"
+        preferredPaymentMethod &&
+        PAYMENT_METHODS.includes(preferredPaymentMethod)
           ? preferredPaymentMethod
           : DEFAULT_PAYMENT_METHOD,
       deliveryMethod: preferredDeliveryMethod || DEFAULT_DELIVERY_METHOD,
@@ -150,7 +153,11 @@ const PaymentMethodForm = ({
                       {DELIVERY_METHODS.map((deliveryMethod) => {
                         const meta = DELIVERY_METHOD_META[deliveryMethod]
                         const isSelected = field.value === deliveryMethod
-                        const price = DELIVERY_PRICES[deliveryMethod] ?? 0
+                        const price = calcOrderTotals({
+                          itemsPrice,
+                          deliveryMethod,
+                          paymentMethod: null,
+                        }).deliveryFee
                         const feeLabel =
                           price === 0 ? "zdarma" : formatCurrency(price)
                         return (
@@ -217,7 +224,7 @@ const PaymentMethodForm = ({
                     <RadioGroup
                       onValueChange={field.onChange}
                       defaultValue={field.value}
-                      className="flex flex-col gap-3 [&>:nth-child(2)]:hidden"
+                      className="flex flex-col gap-3"
                     >
                       {PAYMENT_METHODS.map((paymentMethod) => {
                         const baseMeta = PAYMENT_METHOD_META[paymentMethod]
