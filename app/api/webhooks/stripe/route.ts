@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
+import { revalidateTag } from "next/cache"
 import Stripe from "stripe"
-import { updateOrderToPaid } from "@/lib/actions/order.actions"
+import { updateOrderToPaid } from "@/lib/orders"
 import { prisma } from "@/db/prisma"
 
 export async function POST(req: NextRequest) {
@@ -55,6 +56,8 @@ export async function POST(req: NextRequest) {
     }
 
     if (existing.isPaid) {
+      // Zaplacení mohla zapsat děkovací stránka, která cache zahodit neumí.
+      revalidateTag("products")
       return NextResponse.json({ message: "Order already paid (idempotent)" })
     }
 
@@ -64,9 +67,11 @@ export async function POST(req: NextRequest) {
         id: charge.id,
         status: "COMPLETED",
         email_address: charge.billing_details.email!,
-        pricePaid: (charge.amount / 100).toFixed(),
+        pricePaid: (charge.amount / 100).toFixed(2),
       },
     })
+
+    revalidateTag("products")
 
     return NextResponse.json({ message: "updateOrderToPaid was successful" })
   } catch (err) {

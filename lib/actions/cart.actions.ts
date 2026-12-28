@@ -1,40 +1,15 @@
 "use server"
 
 import { CartItem } from "@/types"
-import { convertToPlainObject, formatError, round2 } from "@/lib/utils"
+import { convertToPlainObject, formatError } from "@/lib/utils"
+import { calcCartPrices } from "../pricing"
+import { toCartItem } from "../cart-items"
 import { cookies } from "next/headers"
 import { prisma } from "@/db/prisma"
 import { cartItemSchema, insertCartSchema } from "../validators"
 import { revalidatePath } from "next/cache"
 import { Prisma } from "@prisma/client"
 import { getCurrentUserId } from "@/lib/current-user"
-
-// Calculate cart prices
-// Pozn.:
-// - Ceny produktů v DB jsou s DPH (gross). `itemsPrice` je tedy také s DPH.
-// - `taxPrice` zde drží cenu BEZ DPH (net = gross / 1.21), nikoli částku DPH.
-//   Sloupec v DB se historicky jmenuje "taxPrice", ale význam je net.
-//   UI to zobrazuje správně jako "Cena bez DPH" (viz /objednavka).
-// - `shippingPrice` a `totalPrice` v košíku NEzahrnují dopravu ani dobírku –
-//   ty jsou známy až po výběru způsobu doručení/platby a aplikují se
-//   při vytváření objednávky v order.actions.ts a v UI na /objednavka.
-const calcPrice = (items: CartItem[]) => {
-  const itemsPrice = round2(
-      items.reduce((acc, item) => acc + Number(item.price) * item.qty, 0),
-    ),
-    shippingPrice = round2(0),
-    taxPrice = round2(itemsPrice / 1.21),
-    // V košíku ještě neznáme dopravu → totalPrice = itemsPrice.
-    // Finální total se počítá v createOrder() a zobrazuje v /objednavka.
-    totalPrice = round2(itemsPrice + shippingPrice)
-
-  return {
-    itemsPrice: itemsPrice.toFixed(2),
-    shippingPrice: shippingPrice.toFixed(2),
-    taxPrice: taxPrice.toFixed(2),
-    totalPrice: totalPrice.toFixed(2),
-  }
-}
 
 export async function addItemToCart(data: CartItem) {
   try {
@@ -58,24 +33,29 @@ export async function addItemToCart(data: CartItem) {
     // Get cart
     const cart = await getMyCart()
 
-    // Parse and validate item
-    const item = cartItemSchema.parse(data)
+    // Z prohlížeče bereme jen to, KTERÝ produkt se přidává. Cenu, název,
+    // obrázek i množství určuje server – klientovi se v nich věřit nedá.
+    const { productId } = cartItemSchema.pick({ productId: true }).parse(data)
 
     // Find product in database
     const product = await prisma.product.findFirst({
       where: {
-        id: item.productId,
+        id: productId,
       },
     })
     if (!product) throw new Error("Produkt nebyl nalezen")
 
+    const item = cartItemSchema.parse(toCartItem(product, 1))
+
     if (!cart) {
+      if (product.stock < 1) throw new Error("Není dostatek zboží na skladě")
+
       // Create new cart object
       const newCart = insertCartSchema.parse({
         userId: userId,
         items: [item],
         sessionCartId: sessionCartId,
-        ...calcPrice([item]),
+        ...calcCartPrices([item]),
       })
 
       // Add new cart to database
@@ -120,7 +100,7 @@ export async function addItemToCart(data: CartItem) {
         where: { id: cart.id },
         data: {
           items: cart.items as Prisma.CartUpdateitemsInput[],
-          ...calcPrice(cart.items as CartItem[]),
+          ...calcCartPrices(cart.items as CartItem[]),
         },
       })
 
@@ -213,7 +193,7 @@ export async function removeItemFromCart(productId: string) {
       where: { id: cart.id },
       data: {
         items: cart.items as Prisma.CartUpdateitemsInput[],
-        ...calcPrice(cart.items as CartItem[]),
+        ...calcCartPrices(cart.items as CartItem[]),
       },
     })
 

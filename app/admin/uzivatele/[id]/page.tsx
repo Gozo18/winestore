@@ -1,6 +1,6 @@
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { getUserById } from "@/lib/actions/user.actions"
+import { getUserById } from "@/lib/users"
 import UpdateUserForm from "@/app/admin/uzivatele/[id]/update-user-form"
 import { requireAdmin } from "@/lib/auth-guard"
 

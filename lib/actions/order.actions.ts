@@ -1,18 +1,21 @@
 "use server"
 
 import { isRedirectError } from "next/dist/client/components/redirect-error"
-import { convertToPlainObject, formatError } from "../utils"
+import { formatError } from "../utils"
 import { auth } from "@/auth"
 import { getMyCart } from "./cart.actions"
-import { getUserById } from "./user.actions"
+import { getUserById } from "../users"
 import { insertOrderSchema } from "../validators"
 import { prisma } from "@/db/prisma"
 import { CartItem, PaymentResult, ShippingAddress } from "@/types"
 import { revalidatePath, revalidateTag } from "next/cache"
 import { PAGE_SIZE } from "../constants"
-import { calcOrderTotals } from "../pricing"
+import { calcCartPrices, calcOrderTotals } from "../pricing"
+import { repriceCartItems } from "../cart-items"
+import { assertAdmin } from "../auth-guard"
+import { updateOrderToPaid } from "../orders"
 import { Prisma } from "@prisma/client"
-import { sendOrderReceived, sendPaymentReceipt, sendPurchaseReceipt } from "@/email"
+import { sendOrderReceived, sendPurchaseReceipt } from "@/email"
 import { getCurrentUserId } from "../current-user"
 import crypto from "crypto"
 
@@ -31,6 +34,31 @@ export async function createOrder() {
       return {
         success: false,
         message: "Košík je prázdný.",
+        redirectTo: "/kosik",
+      }
+    }
+
+    // Ceny v uloženém košíku mohou být zastaralé (nebo podvržené dřív), proto
+    // se před objednávkou vždy ověřují proti databázi.
+    const products = await prisma.product.findMany({
+      where: {
+        id: { in: (cart.items as CartItem[]).map((item) => item.productId) },
+      },
+    })
+    const { items, changed } = repriceCartItems(
+      cart.items as CartItem[],
+      products,
+    )
+    const prices = calcCartPrices(items)
+
+    if (changed || Number(prices.itemsPrice) !== Number(cart.itemsPrice)) {
+      await prisma.cart.update({
+        where: { id: cart.id },
+        data: { items: items as Prisma.CartUpdateitemsInput[], ...prices },
+      })
+      return {
+        success: false,
+        message: "Ceny nebo dostupnost v košíku se změnily. Zkontrolujte ho.",
         redirectTo: "/kosik",
       }
     }
@@ -90,7 +118,7 @@ export async function createOrder() {
         },
       })
       // Create order items from the cart items
-      for (const item of cart.items as CartItem[]) {
+      for (const item of items) {
         await tx.orderItem.create({
           data: {
             ...item,
@@ -160,87 +188,6 @@ export async function createOrder() {
   }
 }
 
-// Get order by id
-export async function getOrderById(orderId: string) {
-  const data = await prisma.order.findFirst({
-    where: {
-      id: orderId,
-    },
-    include: {
-      orderitems: true,
-      user: { select: { name: true, email: true } },
-    },
-  })
-
-  return convertToPlainObject(data)
-}
-
-// Update order to paid
-export async function updateOrderToPaid({
-  orderId,
-  paymentResult,
-}: {
-  orderId: string
-  paymentResult?: PaymentResult
-}) {
-  // Get order from database
-  const order = await prisma.order.findFirst({
-    where: {
-      id: orderId,
-    },
-    include: {
-      orderitems: true,
-    },
-  })
-
-  if (!order) throw new Error("Objednávka nenalezena.")
-
-  if (order.isPaid) throw new Error("Obednávka již byla zaplacena.")
-
-  // Transaction to update order and account for product stock
-  await prisma.$transaction(async (tx) => {
-    // Iterate over products and update stock
-    for (const item of order.orderitems) {
-      await tx.product.update({
-        where: { id: item.productId },
-        data: { stock: { increment: -item.qty } },
-      })
-    }
-
-    // Set the order to paid
-    await tx.order.update({
-      where: { id: orderId },
-      data: {
-        isPaid: true,
-        paidAt: new Date(),
-        paymentResult,
-      },
-    })
-  })
-
-  // Sklad se změnil → zahodit cache produktů
-  revalidateTag("products")
-
-  // Get updated order after transaction
-  const updatedOrder = await prisma.order.findFirst({
-    where: { id: orderId },
-    include: {
-      orderitems: true,
-      user: { select: { name: true, email: true } },
-    },
-  })
-
-  if (!updatedOrder) throw new Error("Objednávka nenalezena.")
-
-  sendPaymentReceipt({
-    order: {
-      ...updatedOrder,
-      shippingAddress: updatedOrder.shippingAddress as ShippingAddress,
-      paymentResult: updatedOrder.paymentResult as PaymentResult,
-    },
-  })
-}
-
 // Get user's orders
 export async function getMyOrders({
   limit = PAGE_SIZE,
@@ -276,6 +223,8 @@ type SalesDataType = {
 
 // Get sales data and order summary
 export async function getOrderSummary() {
+  await assertAdmin()
+
   // Get counts for each resource
   const ordersCount = await prisma.order.count()
   const productsCount = await prisma.product.count()
@@ -325,6 +274,8 @@ export async function getAllOrders({
   page: number
   query: string
 }) {
+  await assertAdmin()
+
   const queryFilter: Prisma.OrderWhereInput =
     query && query !== "all"
       ? {
@@ -362,6 +313,8 @@ export async function getAllOrders({
 // Delete an order
 export async function deleteOrder(id: string) {
   try {
+    await assertAdmin()
+
     await prisma.order.delete({ where: { id } })
 
     revalidatePath("/admin/objednavky")
@@ -378,7 +331,12 @@ export async function deleteOrder(id: string) {
 // Update COD order to paid
 export async function updateOrderToPaidCOD(orderId: string) {
   try {
+    await assertAdmin()
+
     await updateOrderToPaid({ orderId })
+
+    // Sklad se změnil → zahodit cache produktů
+    revalidateTag("products")
 
     revalidatePath(`/moje-objednavky/${orderId}`)
 
@@ -391,6 +349,8 @@ export async function updateOrderToPaidCOD(orderId: string) {
 // Update COD order to delivered
 export async function deliverOrder(orderId: string) {
   try {
+    await assertAdmin()
+
     const order = await prisma.order.findFirst({
       where: { id: orderId },
     })

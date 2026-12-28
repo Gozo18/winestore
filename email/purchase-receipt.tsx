@@ -214,10 +214,10 @@ export default function PurchaseReceiptEmail({ order }: OrderInformationProps) {
               <Text className="text-xs text-gray-400 uppercase tracking-wide mb-2 m-0">
                 Kontakt
               </Text>
-              {(order.user?.email || order.guestEmail) && (
+              {(order.guestEmail || order.user?.email) && (
                 <Text className="m-0 text-sm text-gray-600">
                   <span className="text-gray-400">E-mail: </span>
-                  {order.user?.email || order.guestEmail}
+                  {order.guestEmail || order.user?.email}
                 </Text>
               )}
               {order.shippingAddress.phone && (

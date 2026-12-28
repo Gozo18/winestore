@@ -21,6 +21,8 @@ import { PAGE_SIZE } from "../constants"
 import { Prisma } from "@prisma/client"
 import { revalidatePath } from "next/cache"
 import { getMyCart } from "./cart.actions"
+import { assertAdmin } from "../auth-guard"
+import { archivedGuestEmail } from "../guest"
 import { cookies } from "next/headers"
 import {
   GUEST_USER_COOKIE,
@@ -225,17 +227,6 @@ export async function resetPassword(prevState: unknown, formData: FormData) {
   }
 }
 
-// Get user by ID
-export async function getUserById(userId: string) {
-  const user = await prisma.user.findFirst({
-    where: { id: userId },
-  })
-  if (!user) {
-    throw new Error("Uživatel nenalezen.")
-  }
-  return user
-}
-
 // Update the user´s address (works for both authenticated users and guests)
 export async function updateUserAddress(data: ShippingAddress) {
   try {
@@ -273,27 +264,46 @@ export async function createGuestUser({
     })
 
     if (existing) {
-      if (existing.role === "guest") {
-        // Re-use the existing guest record for the same email
+      // Host, který si nastavil heslo přes obnovu, už je plnohodnotný účet.
+      if (existing.role !== "guest" || existing.password) {
+        return {
+          success: false,
+          userId: null,
+          message:
+            "Tento e-mail už má účet. Přihlaste se, prosím, nebo zvolte jiný e-mail.",
+        }
+      }
+
+      // Stejný prohlížeč (má cookie tohoto hosta) – pokračujeme se záznamem.
+      const guestCookie = (await cookies()).get(GUEST_USER_COOKIE)?.value
+      if (guestCookie === existing.id) {
         await setGuestUserCookie(existing.id)
         await attachSessionCartToUser(existing.id)
         return { success: true, userId: existing.id, message: "" }
       }
-      return {
-        success: false,
-        userId: null,
-        message:
-          "Tento e-mail už má účet. Přihlaste se, prosím, nebo zvolte jiný e-mail.",
-      }
     }
 
-    const created = await prisma.user.create({
+    // Znalost e-mailu nestačí k přístupu k cizí adrese a telefonu: vzniká nový
+    // prázdný záznam a ten starý o e-mail přijde.
+    const newGuest = prisma.user.create({
       data: {
         email: normalizedEmail,
         name: name || normalizedEmail.split("@")[0],
         role: "guest",
       },
     })
+    let created
+    if (existing) {
+      ;[, created] = await prisma.$transaction([
+        prisma.user.update({
+          where: { id: existing.id },
+          data: { email: archivedGuestEmail(existing.id) },
+        }),
+        newGuest,
+      ])
+    } else {
+      created = await newGuest
+    }
 
     await setGuestUserCookie(created.id)
     await attachSessionCartToUser(created.id)
@@ -318,7 +328,9 @@ async function attachSessionCartToUser(userId: string) {
   const sessionCartId = (await cookies()).get("sessionCartId")?.value
   if (!sessionCartId) return
   const cart = await prisma.cart.findFirst({ where: { sessionCartId } })
-  if (cart && !cart.userId) {
+  // Cookie košíku patří tomuto prohlížeči, takže košík jde s ním i k novému
+  // záznamu hosta.
+  if (cart && cart.userId !== userId) {
     await prisma.cart.update({
       where: { id: cart.id },
       data: { userId },
@@ -418,6 +430,8 @@ export async function getAllUsers({
   page: number
   query: string
 }) {
+  await assertAdmin()
+
   const queryFilter: Prisma.UserWhereInput =
     query && query !== "all"
       ? {
@@ -452,6 +466,8 @@ export async function getAllUsers({
 // Delete a user
 export async function deleteUser(id: string) {
   try {
+    await assertAdmin()
+
     await prisma.user.delete({ where: { id } })
 
     revalidatePath("/admin/uzivatele")
@@ -471,6 +487,8 @@ export async function deleteUser(id: string) {
 // Update a user
 export async function updateUser(user: z.infer<typeof updateUserSchema>) {
   try {
+    await assertAdmin()
+
     await prisma.user.update({
       where: { id: user.id },
       data: {

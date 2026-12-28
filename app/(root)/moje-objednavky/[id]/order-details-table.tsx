@@ -57,7 +57,7 @@ const OrderDetailsTable = ({
     guestEmail,
   } = order
 
-  const contactEmail = user?.email || guestEmail || ""
+  const contactEmail = guestEmail || user?.email || ""
   const isBankTransfer = paymentMethod === "Převod"
   const variableSymbol = getVariableSymbol(id)
   const qrPaymentUrl =

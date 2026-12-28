@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button"
-import { getOrderById, updateOrderToPaid } from "@/lib/actions/order.actions"
+import { getOrderById, updateOrderToPaid } from "@/lib/orders"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import Stripe from "stripe"
@@ -51,7 +51,7 @@ const SuccessPage = async (props: {
             charge?.billing_details?.email ??
             paymentIntent.receipt_email ??
             "",
-          pricePaid: (paymentIntent.amount / 100).toFixed(),
+          pricePaid: (paymentIntent.amount / 100).toFixed(2),
         },
       })
     } catch (err) {

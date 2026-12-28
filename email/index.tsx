@@ -50,7 +50,7 @@ export const sendWelcomeEmail = async ({
 export const sendOrderReceived = async ({ order }: { order: Order }) => {
   const { error } = await resend.emails.send({
     from: `${APP_NAME} <${SENDER_EMAIL}>`,
-    to: order.user.email,
+    to: order.guestEmail ?? order.user.email,
     bcc: CONTACT.email,
     subject: `Objednávka přijata – ${order.id.toString().slice(-6)}`,
     react: <OrderReceivedEmail order={order} />,
@@ -61,7 +61,7 @@ export const sendOrderReceived = async ({ order }: { order: Order }) => {
 export const sendPaymentReceipt = async ({ order }: { order: Order }) => {
   const { error } = await resend.emails.send({
     from: `${APP_NAME} <${SENDER_EMAIL}>`,
-    to: order.user.email,
+    to: order.guestEmail ?? order.user.email,
     subject: `Platba přijata – objednávka ${order.id.toString().slice(-6)}`,
     react: <PaymentReceiptEmail order={order} />,
   })
@@ -71,7 +71,7 @@ export const sendPaymentReceipt = async ({ order }: { order: Order }) => {
 export const sendPurchaseReceipt = async ({ order }: { order: Order }) => {
   const { error } = await resend.emails.send({
     from: `${APP_NAME} <${SENDER_EMAIL}>`,
-    to: order.user.email,
+    to: order.guestEmail ?? order.user.email,
     subject: `Vaše objednávka byla odeslána – ${order.id.toString().slice(-6)}`,
     react: <PurchaseReceiptEmail order={order} />,
   })

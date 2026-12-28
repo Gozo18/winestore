@@ -3,7 +3,9 @@
 // (createOrder), uživatel vidí jednu cenu a v DB se uloží jiná. Tato funkce
 // musí být JEDINÉ místo, kde se kombinuje doprava + dobírka + položky.
 
+import { CartItem } from "@/types"
 import { COD_SURCHARGE, DELIVERY_PRICES } from "./constants"
+import { round2 } from "./utils"
 
 export const PICKUP_METHOD = "Osobně na prodejně"
 export const COD_METHOD = "Hotovost"
@@ -60,5 +62,32 @@ export function calcOrderTotals({
     codFee,
     shippingPrice,
     totalPrice,
+  }
+}
+
+// Calculate cart prices
+// Pozn.:
+// - Ceny produktů v DB jsou s DPH (gross). `itemsPrice` je tedy také s DPH.
+// - `taxPrice` zde drží cenu BEZ DPH (net = gross / 1.21), nikoli částku DPH.
+//   Sloupec v DB se historicky jmenuje "taxPrice", ale význam je net.
+//   UI to zobrazuje správně jako "Cena bez DPH" (viz /objednavka).
+// - `shippingPrice` a `totalPrice` v košíku NEzahrnují dopravu ani dobírku –
+//   ty jsou známy až po výběru způsobu doručení/platby a aplikují se
+//   při vytváření objednávky v order.actions.ts a v UI na /objednavka.
+export const calcCartPrices = (items: CartItem[]) => {
+  const itemsPrice = round2(
+      items.reduce((acc, item) => acc + Number(item.price) * item.qty, 0),
+    ),
+    shippingPrice = round2(0),
+    taxPrice = round2(itemsPrice / 1.21),
+    // V košíku ještě neznáme dopravu → totalPrice = itemsPrice.
+    // Finální total se počítá v createOrder() a zobrazuje v /objednavka.
+    totalPrice = round2(itemsPrice + shippingPrice)
+
+  return {
+    itemsPrice: itemsPrice.toFixed(2),
+    shippingPrice: shippingPrice.toFixed(2),
+    taxPrice: taxPrice.toFixed(2),
+    totalPrice: totalPrice.toFixed(2),
   }
 }

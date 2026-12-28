@@ -1,6 +1,7 @@
 import { cookies } from "next/headers"
 import { auth } from "@/auth"
 import { prisma } from "@/db/prisma"
+import { ARCHIVED_GUEST_FILTER } from "./guest"
 
 export const GUEST_USER_COOKIE = "guestUserId"
 // Guest cookie je v podstatě bearer token: kdo ji má, vystupuje jako daný host
@@ -19,7 +20,11 @@ export async function getCurrentUserId(): Promise<string | null> {
   if (!guestId) return null
 
   const exists = await prisma.user.findFirst({
-    where: { id: guestId, role: "guest" },
+    where: {
+      id: guestId,
+      role: "guest",
+      NOT: { email: ARCHIVED_GUEST_FILTER },
+    },
     select: { id: true },
   })
 
