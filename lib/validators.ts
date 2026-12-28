@@ -204,3 +204,15 @@ export const insertReviewSchema = z.object({
     .min(1, "Hodnocení musí být alespoň 1")
     .max(5, "Rating must be at most 5"),
 })
+
+// Online odstoupení od smlouvy (§ 1830a občanského zákoníku)
+export const withdrawalSchema = z.object({
+  name: z.string().trim().min(3, "Vyplňte jméno a příjmení.").max(100),
+  email: z.string().trim().email("Musí být platná e-mailová adresa.").max(150),
+  orderNumber: z
+    .string()
+    .trim()
+    .min(3, "Uveďte číslo objednávky nebo datum objednání.")
+    .max(80),
+  note: z.string().trim().max(1000, "Nejvýše 1000 znaků.").optional(),
+})

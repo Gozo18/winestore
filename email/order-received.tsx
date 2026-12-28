@@ -23,6 +23,10 @@ import sampleData from "@/db/sample-data"
 import dotenv from "dotenv"
 dotenv.config()
 import crypto from "crypto"
+import {
+  WITHDRAWAL_FORM_LINES,
+  withdrawalInstructions,
+} from "../lib/constants/withdrawal"
 
 OrderReceivedEmail.PreviewProps = {
   order: {
@@ -339,6 +343,35 @@ export default function OrderReceivedEmail({ order }: OrderReceivedProps) {
                 )}
               </Section>
             )}
+
+            {/* Poučení musí zákazník dostat v textové podobě, odkaz nestačí. */}
+            <Section className="bg-white px-8 py-5 mt-4">
+              {withdrawalInstructions(
+                process.env.NEXT_PUBLIC_SERVER_URL ?? "",
+              ).map((section) => (
+                <div key={section.heading}>
+                  <Text className="text-sm font-bold text-gray-700 mb-1">
+                    {section.heading}
+                  </Text>
+                  {section.paragraphs.map((text) => (
+                    <Text key={text} className="text-xs text-gray-500 my-1">
+                      {text}
+                    </Text>
+                  ))}
+                </div>
+              ))}
+              <Text className="text-sm font-bold text-gray-700 mb-1">
+                Vzorový formulář pro odstoupení od smlouvy
+              </Text>
+              {WITHDRAWAL_FORM_LINES.map((line) => (
+                <Text key={line} className="text-xs text-gray-500 my-1">
+                  – {line}
+                </Text>
+              ))}
+              <Text className="text-xs text-gray-500 my-1">
+                *) Nehodící se škrtněte nebo údaje doplňte.
+              </Text>
+            </Section>
 
             {/* Footer */}
             <Section className="px-8 py-6 text-center">

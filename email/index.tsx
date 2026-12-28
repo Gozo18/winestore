@@ -10,6 +10,7 @@ import PaymentReceiptEmail from "./payment-receipt"
 import PurchaseReceiptEmail from "./purchase-receipt"
 import WelcomeEmail from "./welcome"
 import PasswordResetEmail from "./password-reset"
+import WithdrawalEmail, { type WithdrawalEmailProps } from "./withdrawal"
 
 const resend = new Resend(process.env.RESEND_API_KEY as string)
 
@@ -76,4 +77,22 @@ export const sendPurchaseReceipt = async ({ order }: { order: Order }) => {
     react: <PurchaseReceiptEmail order={order} />,
   })
   if (error) throw new Error(`Resend chyba: ${JSON.stringify(error)}`)
+}
+
+export const sendWithdrawalEmails = async (data: WithdrawalEmailProps) => {
+  // Zvlášť prodejci a zvlášť zákazníkovi, aby chyba v zákazníkově adrese
+  // nezabránila doručení odstoupení prodejci.
+  const send = async (to: string, subject: string) => {
+    const { error } = await resend.emails.send({
+      from: `${APP_NAME} <${SENDER_EMAIL}>`,
+      to,
+      replyTo: to === CONTACT.email ? data.email : CONTACT.email,
+      subject,
+      react: <WithdrawalEmail {...data} />,
+    })
+    if (error) throw new Error(`Resend chyba: ${JSON.stringify(error)}`)
+  }
+
+  await send(CONTACT.email, `Odstoupení od smlouvy – ${data.name}`)
+  await send(data.email, "Potvrzení přijetí odstoupení od smlouvy")
 }

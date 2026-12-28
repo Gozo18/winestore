@@ -251,6 +251,12 @@ const OrderDetailsTable = ({
               </div>
             </CardContent>
           </Card>
+          <Button asChild variant="outline" className="w-full">
+            <Link href={`/odstoupeni-od-smlouvy?objednavka=${variableSymbol}`}>
+              Odstoupit od smlouvy
+            </Link>
+          </Button>
+
           {!isPaid && paymentMethod === "Stripe" && (
             <Card className="w-full md:w-auto" id="payment-section">
               <CardContent className="p-4 gap-4 space-y-4 text-sm md:text-base">

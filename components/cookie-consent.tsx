@@ -151,10 +151,10 @@ const CookieConsent = () => {
                   s vaším souhlasem – k analýze návštěvnosti a personalizaci
                   reklamy. Více informací najdete v{" "}
                   <a
-                    href="/obchodni-podminky"
+                    href="/ochrana-osobnich-udaju"
                     className="underline hover:text-foreground"
                   >
-                    obchodních podmínkách
+                    zásadách ochrany osobních údajů
                   </a>
                   .
                 </p>

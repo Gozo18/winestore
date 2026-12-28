@@ -11,6 +11,8 @@ const links = [
   { href: "/caste-dotazy", label: "Časté dotazy" },
   { href: "/kontakt", label: "Kontakt" },
   { href: "/obchodni-podminky", label: "Obchodní podmínky" },
+  { href: "/ochrana-osobnich-udaju", label: "Ochrana osobních údajů" },
+  { href: "/odstoupeni-od-smlouvy", label: "Odstoupit od smlouvy" },
 ]
 
 const Footer = () => {
