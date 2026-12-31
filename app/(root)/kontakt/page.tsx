@@ -4,6 +4,7 @@ import { CONTACT } from "@/lib/constants/contact"
 
 export const metadata: Metadata = {
   title: "Kontakt",
+  alternates: { canonical: "/kontakt" },
 }
 
 const KontaktPage = () => {

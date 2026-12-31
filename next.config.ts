@@ -11,8 +11,16 @@ const nextConfig: NextConfig = {
         destination: "https://www.vinoiris.cz/:path",
         permanent: true,
       },
+      {
+        source: "/return-policy",
+        destination: "/odstoupeni-od-smlouvy",
+        permanent: true,
+      },
     ]
   },
+  // Next jinak posílá <title>, canonical a robots až do <body> (streamování
+  // metadat) a Google canonical mimo <head> ignoruje. Platí pro všechny klienty.
+  htmlLimitedBots: /.*/,
   images: {
     // Fotky produktů se nemění → dlouhá cache, méně re-validací/transformací.
     minimumCacheTTL: 31536000,
